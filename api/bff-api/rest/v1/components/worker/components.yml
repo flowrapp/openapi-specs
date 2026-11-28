@@ -55,9 +55,9 @@ components:
           description: >
             Effective permissions of the current user in this business (Main API `getUserBusinesses`,
             forwarded unchanged). An OWNER holds all permissions of the effective business features;
-            an EMPLOYEE those of its access role in the effective features, or none without an active
-            contract. Core permissions do not require a feature. The app gates management screens on
-            these, never on `userRole`.
+            an EMPLOYEE those of its access role in the effective features, or none (`[]`) without a
+            contract in force today (`contractStatus` UPCOMING or NONE). Core permissions do not require
+            a feature. The app gates management screens on these, never on `userRole`.
           items:
             $ref: '../members/components.yml#/components/schemas/BusinessPermission'
           example: [TEAM_VIEW, WORKLOGS_VIEW]
@@ -94,6 +94,30 @@ components:
             call). The same value for every role. It is changed only through the Main API
             attendance-tolerance endpoint.
           example: 5
+        contractStatus:
+          description: >
+            Only populated for EMPLOYEE memberships (null for OWNER or when contract data could not be
+            loaded). ACTIVE = a contract is in force today; UPCOMING = no contract in force but one starts
+            in the future; NONE = no current or future contract (only past or none). Today is the current
+            date in the business IANA time zone (`zone`). `startDate` and `endDate` are inclusive: access
+            (permissions) opens at 00:00 on the `startDate` day in the business zone and continues through
+            the `endDate` day. An EMPLOYEE with UPCOMING or NONE receives `permissions` [] and the Main API
+            responds 403 with code 1104 EMPLOYEE_WITHOUT_ACTIVE_CONTRACT on business endpoints.
+          oneOf:
+            - type: string
+              enum: [ACTIVE, UPCOMING, NONE]
+            - type: 'null'
+          example: UPCOMING
+        contractStartDate:
+          type: [string, "null"]
+          format: date
+          description: >
+            `YYYY-MM-DD` start date of the contract selected by `contractStatus`, or null. ACTIVE: `startDate`
+            of the contract in force today. UPCOMING: the earliest future `startDate`. NONE or OWNER: null.
+            Also null when contract data could not be loaded. Today is evaluated in the business IANA time
+            zone (`zone`); `startDate` and `endDate` are inclusive (access opens at 00:00 on `startDate` in
+            that zone and continues through the `endDate` day).
+          example: "2027-04-01"
       required:
         - id
         - nif
