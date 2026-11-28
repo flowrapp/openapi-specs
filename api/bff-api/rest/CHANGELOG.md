@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.0.124 (proposal, pending approval)
+
+Spec only. No Main API change. No repository tag is created by this change. Optional additive fields on `getWorkerBusinesses`; backward compatible with installed apps.
+
+### Added
+
+- Optional `contractStatus` and `contractStartDate` on `WorkerBusinessResponseDTO`, returned by `getWorkerBusinesses` (`GET /api/v1/worker/businesses`). Neither field is in `required`. A response that omits them stays valid, and installed apps that ignore unknown properties keep working.
+- `contractStatus`: nullable enum `ACTIVE`, `UPCOMING`, `NONE` (null is a separate type, same nullable-enum convention as the rest of the spec). Populated only for `EMPLOYEE` memberships; null for `OWNER`, or when contract data could not be loaded. `ACTIVE`: a contract is in force today. `UPCOMING`: no contract in force, but one starts in the future. `NONE`: no current or future contract (only past, or none).
+- `contractStartDate`: `type: [string, "null"]`, `format: date`. `ACTIVE`: `startDate` of the contract in force. `UPCOMING`: the earliest future `startDate`. `NONE` or `OWNER`: null.
+- Today is the current date in the business IANA time zone (`zone`). `startDate` and `endDate` are inclusive: access (permissions) opens at 00:00 on the `startDate` day in the business zone and continues through the `endDate` day. An `EMPLOYEE` with `contractStatus` `UPCOMING` or `NONE` receives `permissions` `[]`. The Main API responds `403` with code `1104` `EMPLOYEE_WITHOUT_ACTIVE_CONTRACT` on business endpoints.
+
+### Deployment
+
+- Spec only. No Main API change and no BFF implementation in this change. The fields are additive and optional, so the change is backward compatible: current app builds do not need a release, and an older BFF that omits the fields remains valid against this contract.
+- The BFF may start sending the fields when it can load contract data. Clients that do not read them need no change.
+
+### Rollback
+
+- Revert this spec. No data migration. A BFF that already sends the two fields stays compatible with clients that ignore unknown properties.
+
 ## 0.0.123 (proposal, pending approval)
 
 Spec only. No new paths. Depends on Main API 0.0.129 (proposal). No repository tag is created by this change (planned tag: `v1.0.41`). Corrects the closed-day rule: a date without configuration is no longer reported as closed, in Asistencia and in the worker's own views.
