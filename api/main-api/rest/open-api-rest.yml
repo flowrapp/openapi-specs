@@ -24,7 +24,8 @@ info:
     | getBusinessUserPersonalData | PERSONAL_DATA_VIEW, the OWNER, or the subject. Email is not included |
     | replaceBusinessUserIdentityDocument, deleteBusinessUserIdentityDocument, deleteBusinessUserAvatar | OWNER |
     | getCurrentUserPersonalData | active membership. Own phone and document. No contract check and no 1104 |
-    | updateCurrentUserPhone | authenticated session. Global phone, not a business permission |
+    | updateCurrentUserPhone | authenticated session. Global phone, not a business permission. Deprecated: use updateCurrentUserProfile |
+    | updateCurrentUserProfile | authenticated session. Global name and phone, not a business permission |
     | receiveClerkWebhook | no bearer token. Svix signature (`CLERK_WEBHOOK_SIGNING_SECRET`) |
     | createUserContract, updateUserContract, deleteUserContract | CONTRACTS_MANAGE |
     | getWorklogs, getWorklogHistory of another worker | WORKLOGS_VIEW |
@@ -154,6 +155,8 @@ paths:
       etion"
   "/api/v1/users/me":
     $ref: "v1/services/users/user-operations.yml#/users/me"
+  "/api/v1/users/me/profile":
+    $ref: "v1/services/users/user-operations.yml#/users/profile"
   "/api/v1/users/me/phone":
     $ref: "v1/services/users/user-operations.yml#/users/phone"
   "/api/v1/users/me/geofence-device-credentials":

@@ -113,6 +113,44 @@ components:
           example: "+34612345678"
       required: [phone]
 
+    UpdateCurrentUserProfileRequestDTO:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: >
+        Partial update of the caller's global profile. Pass-through to Main API
+        `updateCurrentUserProfile`. A property that is absent is left unchanged.
+        At least one property is required (`minProperties` 1). Unknown properties
+        are rejected. The update is atomic: if any sent field is invalid, nothing
+        is saved. `name` is checked before `phone`, and the error names the first
+        field that fails. This does not change the Clerk username.
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+          description: >
+            Full display name stored in `users.name`, the name managers see. It
+            is not the Clerk username. Not unique and not nullable (`name: null`
+            is 400 1174). The server trims leading and trailing whitespace and
+            stores the trimmed value. After that trim the length must be from 2
+            to 80 characters. `minLength` 2 and `maxLength` 80 also apply to the
+            value as sent. A value that fails either check is 400 1174 and
+            nothing is saved. The message does not echo the value. Spaces inside
+            the name are kept.
+          example: Lucía Ramos
+        phone:
+          type: [string, "null"]
+          pattern: '^\+[1-9][0-9]{6,14}$'
+          description: >
+            E.164 phone, or null to clear it. Same format and validation as
+            `UpdateCurrentUserPhoneRequestDTO.phone`. Absent leaves the stored
+            phone unchanged. The server does not infer a country prefix. A
+            non-null value that does not match `^\+[1-9][0-9]{6,14}$` is 400
+            1161, nothing is saved, and the message does not echo the value. The
+            phone is not unique.
+          example: "+34612345678"
+
     WorkerProfileJobRoleDTO:
       type: object
       additionalProperties: false

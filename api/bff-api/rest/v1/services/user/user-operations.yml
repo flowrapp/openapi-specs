@@ -43,13 +43,16 @@ user:
     put:
       summary: Replace the current user's phone
       description: >
-        Replaces the caller's global phone. Pass-through to Main API
-        `updateCurrentUserPhone`. `phone: null` clears it. The value must be
-        E.164 (`^\+[1-9][0-9]{6,14}$`) or null; otherwise 400 1161. The response
-        is the current profile and sends `Cache-Control: no-store`.
+        Deprecated. Use `updateCurrentUserProfile` (`PATCH /api/v1/me/profile`).
+        This operation stays for installed apps. Replaces the caller's global
+        phone. Pass-through to Main API `updateCurrentUserPhone`. `phone: null`
+        clears it. The value must be E.164 (`^\+[1-9][0-9]{6,14}$`) or null;
+        otherwise 400 1161. The response is the current profile and sends
+        `Cache-Control: no-store`.
       tags:
         - User
       operationId: updateCurrentUserPhone
+      deprecated: true
       security:
         - bearerAuth: []
       requestBody:
@@ -105,6 +108,106 @@ user:
           description: Unauthorized
       x-functional-errors:
         - 1161
+
+  profile-update:
+    patch:
+      summary: Update the current user's profile
+      description: >
+        Partially updates the caller's global profile. Pass-through to Main API
+        `updateCurrentUserProfile`. Authenticated session only: no business
+        permission. A property that is absent is left unchanged. At least one
+        of `name` or `phone` is required. `name` is the full display name stored
+        in `users.name` (the name managers see), not the Clerk username. It is
+        not nullable and not unique. The server trims leading and trailing
+        whitespace, stores the trimmed value, and requires 2 to 80 characters
+        after that trim (`minLength` 2 and `maxLength` 80 on the value as sent);
+        otherwise 400 1174. `phone` uses the same E.164 rule as
+        `updateCurrentUserPhone`. `phone: null` clears it. A non-null phone that
+        is not E.164 is 400 1161. If any sent field is invalid, nothing is
+        saved. `name` is checked first and the error names the failing field.
+        This operation does not change the Clerk username. The response is the
+        current profile and sends `Cache-Control: no-store`.
+      tags:
+        - User
+      operationId: updateCurrentUserProfile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        description: >
+          Fields to change. An absent field is not modified. At least one
+          property is required.
+        content:
+          application/json:
+            schema:
+              $ref: '../../components/personalData/components.yml#/components/schemas/UpdateCurrentUserProfileRequestDTO'
+            examples:
+              rename:
+                summary: Change the display name only
+                value:
+                  name: John Smith
+              setPhone:
+                summary: Change the phone only
+                value:
+                  phone: "+34612345678"
+              clearPhone:
+                summary: Clear the phone and leave the name unchanged
+                value:
+                  phone: null
+              renameAndPhone:
+                summary: Change the name and the phone
+                value:
+                  name: John Smith
+                  phone: "+34698765432"
+      responses:
+        '200':
+          description: Profile updated. Body is the current user profile.
+          headers:
+            Cache-Control:
+              description: The profile includes the phone and must not be stored by caches.
+              required: true
+              schema:
+                type: string
+                enum: ["no-store"]
+          content:
+            application/json:
+              schema:
+                $ref: '../../components/user/components.yml#/components/schemas/UserProfileResponseDTO'
+              example:
+                id: 1
+                name: John Smith
+                email: john.doe@example.com
+                phone: "+34698765432"
+                avatarUrl: null
+                role: USER
+        '400':
+          description: >
+            A sent field is invalid and nothing was saved. 1174 names `name`
+            (null, or length outside 2 to 80 after trimming leading and trailing
+            whitespace). 1161 names `phone` (not E.164). `name` is checked first.
+            A body with no properties, an unknown property, or a value of the
+            wrong JSON type is 400 with no functional code. The detail does not
+            echo the value.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                invalidName:
+                  summary: "1174 - name is invalid"
+                  value:
+                    status: 400
+                    detail: "1174 - name is invalid"
+                invalidPhone:
+                  summary: "1161 - phone number is invalid"
+                  value:
+                    status: 400
+                    detail: "1161 - phone number is invalid"
+        '401':
+          description: Unauthorized
+      x-functional-errors:
+        - 1161
+        - 1174
 
   invitations:
     get:
