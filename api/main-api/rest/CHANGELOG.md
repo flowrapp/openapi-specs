@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.0.130 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. Coordinate with BFF API 0.0.125 (proposal). `info.version` stays `0.0.122`, the same as the other unpublished proposals. Partial update of the authenticated user's display name and phone (FLO-20). Main implementation pending approval of this contract.
+
+### Added
+
+- `updateCurrentUserProfile` (`PATCH /api/v1/users/me/profile`, tag Users). Authenticated session only: no business permission. Body `UpdateCurrentUserProfileRequestDTO`: `name` and `phone` are optional, `minProperties` is 1 and `additionalProperties` is false. A property that is absent is left unchanged. `name` is `users.name` (the full name managers see), not the Clerk username, not nullable and not unique. The server trims leading and trailing whitespace, stores the trimmed value, and requires 2 to 80 characters after that trim (`minLength` 2, `maxLength` 80 on the value as sent). `phone` keeps the E.164 pattern `^\+[1-9][0-9]{6,14}$` of `updateCurrentUserPhone`; `phone: null` clears it. The phone is not unique. If any sent field is invalid, nothing is saved. `name` is checked first: 400 1174 (`INVALID_USER_NAME`, `name is invalid`) or 400 1161 (`INVALID_PHONE_NUMBER`). A body with no properties, an unknown property, or a value of the wrong JSON type is 400 with no functional code. The messages do not echo the submitted value. `200` is `CurrentUserResponseDTO` with `Cache-Control: no-store`, the same response as `updateCurrentUserPhone`. 401 as on the other `me` operations. 403 is 1016 when the token mail matches no Flowrapp user, or a plain 403 when the user is not enabled yet. When `phone` changes, the audit records only whether it was cleared, never the number. This operation does not change the Clerk username.
+- Functional code `1174` `INVALID_USER_NAME` (400). Not a reused code: 1168 stays retired, 1099 stays reserved for the backend enum, and 1107 and 1108 stay the search-query length codes.
+
+### Changed
+
+- `updateCurrentUserPhone` (`PUT /api/v1/users/me/phone`) is deprecated. The path, body and responses stay for installed apps. Callers use `PATCH /api/v1/users/me/profile`.
+
+### Deployment
+
+- This Main API version before the BFF route. The deprecated PUT stays until installed apps no longer call it.
+
+### Rollback
+
+- Revert this spec. No data migration. A client that already calls the PATCH receives 404 from an older Main API. The PUT remains available on the previous spec.
+
 ## 0.0.129 (proposal, pending approval)
 
 Spec only. No new paths and no required field change. No repository tag is created by this change (planned tag: `v1.0.41`, together with BFF 0.0.123). Main implementation pending approval of this contract.

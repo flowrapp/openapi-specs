@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.0.125 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.130 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Partial update of the authenticated user's display name and phone (FLO-20).
+
+### Added
+
+- `updateCurrentUserProfile` (`PATCH /api/v1/me/profile`, tag User). Pass-through of Main `updateCurrentUserProfile`. Authenticated session only: no business permission. Body `UpdateCurrentUserProfileRequestDTO`: `name` and `phone` are optional, `minProperties` is 1 and `additionalProperties` is false. A property that is absent is left unchanged. `name` is `users.name` (the full name managers see), not the Clerk username, not nullable and not unique. The server trims leading and trailing whitespace and requires 2 to 80 characters after that trim (`minLength` 2, `maxLength` 80 on the value as sent). `phone` keeps the E.164 pattern `^\+[1-9][0-9]{6,14}$`; `phone: null` clears it. If any sent field is invalid, nothing is saved. `name` is checked first: 400 1174 (`INVALID_USER_NAME`, `name is invalid`) or 400 1161 (`INVALID_PHONE_NUMBER`). A body with no properties, an unknown property, or a value of the wrong JSON type is 400 with no functional code. `200` is `UserProfileResponseDTO` with `Cache-Control: no-store`, the same response as `updateCurrentUserPhone`. 401 as on the other `me` operations. This operation does not change the Clerk username.
+
+### Changed
+
+- `updateCurrentUserPhone` (`PUT /api/v1/me/phone`) is deprecated. The path, body and responses stay for installed apps. Callers use `PATCH /api/v1/me/profile`.
+
+### Deployment
+
+- Main API 0.0.130 before this BFF route. The deprecated PUT stays until installed apps no longer call it.
+
+### Rollback
+
+- Revert this spec. No data migration. A client that already calls the PATCH receives 404 from an older BFF. The PUT remains available on the previous spec.
+
 ## 0.0.124 (proposal, pending approval)
 
 Spec only. No Main API change. No repository tag is created by this change. Optional additive fields on `getWorkerBusinesses`; backward compatible with installed apps.
