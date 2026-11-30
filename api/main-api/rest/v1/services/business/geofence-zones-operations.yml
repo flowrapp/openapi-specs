@@ -385,17 +385,20 @@ geofenceZones:
 
   member:
     get:
-      summary: Get a member's effective geofence zone
+      summary: List a member's effective geofence zones
       description: >
-        Returns the geofence zone that member clocks against: the assigned
-        secondary, or the primary when `geofenceZoneIds` would be empty.
-        `primary: true` means there is no assignment. Requires `TEAM_VIEW`
-        (`403` `1020`, message `user lacks permission TEAM_VIEW in business`).
-        Core permission: no plan feature and no `1155`. The target must be an
-        active member of the business (`404` `1126` otherwise, including a
-        removed member and an unknown user, which are not distinguishable).
-        This is the read the member profile uses for `radiusMeters` and
-        `geofenceZone`. It is not the caller's own `location`.
+        Returns a JSON array of `GeofenceZoneDTO`. This version always returns
+        exactly one element: the geofence zone that member clocks against, the
+        assigned secondary, or the primary (`primary: true`) when the member
+        has no assignment. Clients must treat the response as a list. The
+        array is the shape a later version can use for several zones. Requires
+        `TEAM_VIEW` (`403` `1020`, message `user lacks permission TEAM_VIEW in
+        business`). Core permission: no plan feature and no `1155`. The target
+        must be an active member of the business (`404` `1126` otherwise,
+        including a removed member and an unknown user, which are not
+        distinguishable). The member profile reads `radiusMeters` and
+        `geofenceZone` from that single element and keeps `geofenceZone` as
+        one object. It is not the caller's own `location`.
       tags:
         - Businesses
       operationId: getBusinessUserGeofenceZone
@@ -420,30 +423,47 @@ geofenceZones:
             minimum: 1
       responses:
         '200':
-          description: Effective geofence zone of the member
+          description: >
+            One-element list with the member's effective geofence zone. This
+            version always returns exactly one element. Clients must treat the
+            response as a list.
           content:
             application/json:
               schema:
-                $ref: '../../components/geofenceZones/components.yml#/components/schemas/GeofenceZoneDTO'
+                type: array
+                minItems: 1
+                description: >
+                  Effective geofence zones of the member. This version always
+                  contains exactly one element: the assigned secondary, or the
+                  primary (`primary: true`) when there is no assignment.
+                  Clients must treat the value as a list.
+                items:
+                  $ref: '../../components/geofenceZones/components.yml#/components/schemas/GeofenceZoneDTO'
               examples:
                 secondary:
-                  summary: Member assigned to a secondary
+                  summary: One element, the assigned secondary
+                  description: >
+                    Today the array always has exactly one element. Clients
+                    must treat the response as a list.
                   value:
-                    id: 18
-                    name: Terraza
-                    latitude: 36.1912
-                    longitude: -5.991
-                    area: 40
-                    primary: false
+                    - id: 18
+                      name: Terraza
+                      latitude: 36.1912
+                      longitude: -5.991
+                      area: 40
+                      primary: false
                 primary:
-                  summary: Member with no assignment
+                  summary: One element, the primary when there is no assignment
+                  description: >
+                    Today the array always has exactly one element. Clients
+                    must treat the response as a list.
                   value:
-                    id: 9
-                    name: Principal
-                    latitude: 36.19
-                    longitude: -5.99
-                    area: 50
-                    primary: true
+                    - id: 9
+                      name: Principal
+                      latitude: 36.19
+                      longitude: -5.99
+                      area: 50
+                      primary: true
         '401':
           description: Unauthorized
         '403':

@@ -347,9 +347,11 @@ members:
         the caller is the OWNER, has `PERSONAL_DATA_VIEW`, or is the subject. Email stays on
         `email` and is not protected by `PERSONAL_DATA_VIEW`.
         The BFF aggregates Main API reads and derives the fields described in each schema.
-        `clockInRules.geofencing.radiusMeters` and `geofenceZone` come from
-        `getBusinessUserGeofenceZone`, the effective geofence zone of this member, not from
-        the caller's `getUserBusinesses.location`. All instants are returned with the business
+        `clockInRules.geofencing.radiusMeters` and `geofenceZone` come from the single
+        element of `getBusinessUserGeofenceZone` (a list that today has exactly one
+        element). The profile keeps `geofenceZone` as one object. They are the effective
+        geofence zone of this member, not the caller's `getUserBusinesses.location`. All
+        instants are returned with the business
         offset, and every local date (today, the week, contract states, seniority) is computed in
         Kotlin with the business `ZoneId` (`getUserBusinesses.zone`), never in SQL.
 
@@ -404,10 +406,11 @@ members:
            - `getBusinessAutoClockingSettings` (`GET /api/v1/businesses/{businessId}/settings/auto-clocking`):
              the business switch and this person's `enabled` and `effectiveEnabled`;
            - `getBusinessUserGeofenceZone`
-             (`GET /api/v1/businesses/{businessId}/users/{userId}/geofence-zones`): this member's
-             effective geofence zone. `radiusMeters` is its `area`. `geofenceZone` is its `id`,
-             `name` and `primary`. A failure fails the whole profile; there is no fallback to
-             the caller's `location`.
+             (`GET /api/v1/businesses/{businessId}/users/{userId}/geofence-zones`): a list that
+             today has exactly one element, this member's effective geofence zone. `radiusMeters`
+             is that element's `area`. `geofenceZone` is that element's `id`, `name` and
+             `primary`, kept as one object on the profile. A failure fails the whole profile;
+             there is no fallback to the caller's `location`.
            In both settings responses, `businessUserId` is the user id, so the BFF matches it with `userId`
            and returns it as `businessUserId`. A person missing from a settings list gets the Main API
            defaults (ALLOW, enabled) and `businessUserId = userId`.

@@ -7,15 +7,15 @@ Spec only. Depends on Main API 0.0.131 (proposal). No repository tag is created 
 ### Added
 
 - `getManagerBusinessGeofenceZones`, `createManagerBusinessGeofenceZone`, `replaceManagerBusinessGeofenceZone` and `deleteManagerBusinessGeofenceZone` (`/api/v1/manager/businesses/{businessId}/geofence-zones` and `.../{geofenceZoneId}`). Pass-through of the Main API geofence-zone operations, including `assignedCount` always and `assignedUserIds` only with `TEAM_VIEW`.
-- `getBusinessMemberGeofenceZone` and `replaceBusinessMemberGeofenceZones` (`/api/v1/businesses/{businessId}/members/{userId}/geofence-zones`). Pass-through of Main `getBusinessUserGeofenceZone` and `replaceBusinessUserGeofenceZones`. Same permission, body and functional errors.
+- `getBusinessMemberGeofenceZone` and `replaceBusinessMemberGeofenceZones` (`/api/v1/businesses/{businessId}/members/{userId}/geofence-zones`). Pass-through of Main `getBusinessUserGeofenceZone` and `replaceBusinessUserGeofenceZones`. The read returns a JSON array of `GeofenceZoneDTO`. This version always contains exactly one element: the member's effective geofence zone (the assigned secondary, or the primary with `primary: true` when there is no assignment). Clients must treat the response as a list. The write body, permission and functional errors are unchanged.
 - Optional `primaryLocation` and `clockingGeofenceZone` on `WorkerBusinessResponseDTO` (`getWorkerBusinesses`), forwarded from Main `getUserBusinesses`. Neither is required. `location` stays required and non-null.
-- Optional `geofenceZone` on `MemberGeofencingRuleDTO` (`id`, `name`, `primary`). Not added to `required`.
+- Optional `geofenceZone` on `MemberGeofencingRuleDTO` (`id`, `name`, `primary`). Not added to `required`. It stays a single object: the only element of `getBusinessUserGeofenceZone`.
 
 ### Changed
 
 - `location` on `getWorkerBusinesses` stays present and non-null and keeps the Main API meaning: the caller's effective geofence zone, or the primary when the caller has `BUSINESS_EDIT`. The BFF does not null it. The accepted installed-app gap (manual BLOCK and automatic clocking) is unchanged.
 - `updateManagerBusinessGeofence` still edits only the primary circle. Same body, `204` and errors.
-- `MemberGeofencingRuleDTO.radiusMeters` is the radius of the member's effective geofence zone (`getBusinessUserGeofenceZone.area`), not the caller's `location.area`. `getBusinessMemberProfile` adds that Main API read. A failure fails the whole profile.
+- `MemberGeofencingRuleDTO.radiusMeters` is the radius of the member's effective geofence zone (`area` of the single element of `getBusinessUserGeofenceZone`), not the caller's `location.area`. `getBusinessMemberProfile` adds that Main API read and keeps `geofenceZone` as one object taken from that element. A failure fails the whole profile.
 - `PERMISSIONS` on the business event stream also covers geofence-zone creates, replacements (including the primary `PUT`), deletes and assignment changes. Clients refetch businesses. No new topic.
 - Worker clock-in, clock-out and geofence events stay pass-through. Main stores the geofence check, with the zone used, for WARN, accepted BLOCK, ALLOW with a location, and automatic clocking. The request bodies do not change.
 

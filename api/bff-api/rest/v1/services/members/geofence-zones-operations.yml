@@ -1,14 +1,16 @@
 geofenceZones:
   member:
     get:
-      summary: Get a member's effective geofence zone
+      summary: List a member's effective geofence zones
       description: >
-        Forwards to Main `getBusinessUserGeofenceZone`. Returns the geofence
-        zone the member clocks against. `primary: true` means no secondary is
-        assigned. Requires `TEAM_VIEW`. The member profile reads `area` into
-        `radiusMeters` and `id`, `name` and `primary` into
-        `clockInRules.geofencing.geofenceZone`. It does not use the caller's
-        `location`.
+        Forwards to Main `getBusinessUserGeofenceZone`. Returns a JSON array of
+        `GeofenceZoneDTO`. This version always returns exactly one element: the
+        geofence zone the member clocks against, the assigned secondary, or the
+        primary (`primary: true`) when none is assigned. Clients must treat the
+        response as a list. Requires `TEAM_VIEW`. The member profile reads
+        `area` of that element into `radiusMeters`, and `id`, `name` and
+        `primary` into `clockInRules.geofencing.geofenceZone`, which stays one
+        object. It does not use the caller's `location`.
       tags:
         - Members
       operationId: getBusinessMemberGeofenceZone
@@ -33,30 +35,48 @@ geofenceZones:
             minimum: 1
       responses:
         '200':
-          description: Effective geofence zone of the member
+          description: >
+            One-element list with the member's effective geofence zone. This
+            version always returns exactly one element. Clients must treat the
+            response as a list.
           content:
             application/json:
               schema:
-                $ref: '../../components/geofenceZones/components.yml#/components/schemas/GeofenceZoneDTO'
+                type: array
+                minItems: 1
+                description: >
+                  Effective geofence zones of the member, forwarded from Main.
+                  This version always contains exactly one element: the
+                  assigned secondary, or the primary (`primary: true`) when
+                  there is no assignment. Clients must treat the value as a
+                  list.
+                items:
+                  $ref: '../../components/geofenceZones/components.yml#/components/schemas/GeofenceZoneDTO'
               examples:
                 secondary:
-                  summary: Member assigned to a secondary
+                  summary: One element, the assigned secondary
+                  description: >
+                    Today the array always has exactly one element. Clients
+                    must treat the response as a list.
                   value:
-                    id: 18
-                    name: Terraza
-                    latitude: 36.1912
-                    longitude: -5.991
-                    area: 40
-                    primary: false
+                    - id: 18
+                      name: Terraza
+                      latitude: 36.1912
+                      longitude: -5.991
+                      area: 40
+                      primary: false
                 primary:
-                  summary: Member with no assignment
+                  summary: One element, the primary when there is no assignment
+                  description: >
+                    Today the array always has exactly one element. Clients
+                    must treat the response as a list.
                   value:
-                    id: 9
-                    name: Principal
-                    latitude: 36.19
-                    longitude: -5.99
-                    area: 50
-                    primary: true
+                    - id: 9
+                      name: Principal
+                      latitude: 36.19
+                      longitude: -5.99
+                      area: 50
+                      primary: true
         '401':
           description: Unauthorized
         '403':

@@ -485,7 +485,7 @@ components:
       description: >
         Segment «Fichaje» and the row «Reglas de fichaje» of Resumen («Sigue al negocio» or «N propias»).
         Sources: `getBusinessGeofencingSettings`, `getBusinessAutoClockingSettings` and
-        `getBusinessUserGeofenceZone` (`radiusMeters` and `geofenceZone`).
+        the single element of `getBusinessUserGeofenceZone` (`radiusMeters` and `geofenceZone`).
       properties:
         geofencing:
           $ref: "#/components/schemas/MemberGeofencingRuleDTO"
@@ -546,13 +546,15 @@ components:
           description: >
             Radius in meters of this member's effective geofence zone (the assigned
             secondary, or the primary when none is assigned), for «Fuera de los 150 m».
-            It is that zone's `area` from `getBusinessUserGeofenceZone`, not the caller's
-            `getUserBusinesses.location.area`.
+            It is `area` of the single element of `getBusinessUserGeofenceZone`, not the
+            caller's `getUserBusinesses.location.area`.
           example: 150
         geofenceZone:
           description: >
-            Effective geofence zone of this member. Additive and optional: absent when
-            the server predates this field. `primary` is false when a secondary is
+            Effective geofence zone of this member, kept as one object: the only
+            element of `getBusinessUserGeofenceZone` (that read is a list, and this
+            version always has one element). Additive and optional: absent when the
+            server predates this field. `primary` is false when a secondary is
             assigned. `radiusMeters` is this zone's radius. This is not the IANA time
             zone (`zone` on the profile).
           allOf:
