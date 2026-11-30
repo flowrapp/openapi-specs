@@ -8,7 +8,9 @@ members:
         member's historical data (worklogs, contracts, reports) is preserved. The identity
         document of the membership is kept and stops counting for uniqueness in the business.
         An OWNER cannot
-        be removed. The BFF propagates the Main API's functional errors.
+        be removed. Main also deletes the member's geofence-zone assignment, if any, and
+        the member's geofence presence in that transaction. A later invitation starts on
+        the primary. The BFF propagates the Main API's functional errors.
       tags:
         - Members
       operationId: removeBusinessMember
@@ -344,8 +346,10 @@ members:
         Requires `TEAM_VIEW` (403 1020). `personalData` is a separate block and is null unless
         the caller is the OWNER, has `PERSONAL_DATA_VIEW`, or is the subject. Email stays on
         `email` and is not protected by `PERSONAL_DATA_VIEW`.
-        Every value comes from Main API operations that already exist; the BFF only aggregates them
-        and derives the fields described in each schema. All instants are returned with the business
+        The BFF aggregates Main API reads and derives the fields described in each schema.
+        `clockInRules.geofencing.radiusMeters` and `geofenceZone` come from
+        `getBusinessUserGeofenceZone`, the effective geofence zone of this member, not from
+        the caller's `getUserBusinesses.location`. All instants are returned with the business
         offset, and every local date (today, the week, contract states, seniority) is computed in
         Kotlin with the business `ZoneId` (`getUserBusinesses.zone`), never in SQL.
 
@@ -361,18 +365,19 @@ members:
         `getBusinessUserPersonalData`. Otherwise it does not call them and `personalData` is null.
         The response sends `Cache-Control: no-store`. There is no realtime signal.
 
-        Main API calls (12, with one page each of contracts and job roles; never one per contract, day
+        Main API calls (13, with one page each of contracts and job roles; never one per contract, day
         or worklog; full lists are read and the member is picked in Kotlin; at most 8 in flight):
         1. Stage 0 (3 calls):
            - `getCurrentUser` (`GET /api/v1/users/me`): numeric id of the caller, used for `isSelf`
              and to choose the personal-data read. The Clerk session `sub` is not a numeric
              Flowrapp user id and is not read;
            - `getUserBusinesses` (`GET /api/v1/businesses`): `TEAM_VIEW` (otherwise
-             403 1020; not a member: 403 1015), `zone`, `attendanceToleranceMinutes` and `location.area`;
+             403 1020; not a member: 403 1015), the IANA `zone` and `attendanceToleranceMinutes`.
+             `location` is not the source of this member's radius;
            - `getBusinessUsers` (`GET /api/v1/businesses/{businessId}/users`, active members only): name,
              email and role of `userId`. When `userId` is not in the response, the BFF returns 404 1126 and
              makes no other call.
-        2. Stage 1, one `parZip` (9 calls, at most 8 in flight):
+        2. Stage 1, one `parZip` (10 calls, at most 8 in flight):
            - `getUserContracts` (`GET /api/v1/businesses/{businessId}/users/{userId}/contracts?size=100`),
              the contract history and the only source of the current contract; further pages only while
              `hasNext` is true;
@@ -397,7 +402,12 @@ members:
            - `getBusinessGeofencingSettings` (`GET /api/v1/businesses/{businessId}/settings/geofencing`): the
              business policy and this person's `policy` and `effectivePolicy`;
            - `getBusinessAutoClockingSettings` (`GET /api/v1/businesses/{businessId}/settings/auto-clocking`):
-             the business switch and this person's `enabled` and `effectiveEnabled`.
+             the business switch and this person's `enabled` and `effectiveEnabled`;
+           - `getBusinessUserGeofenceZone`
+             (`GET /api/v1/businesses/{businessId}/users/{userId}/geofence-zones`): this member's
+             effective geofence zone. `radiusMeters` is its `area`. `geofenceZone` is its `id`,
+             `name` and `primary`. A failure fails the whole profile; there is no fallback to
+             the caller's `location`.
            In both settings responses, `businessUserId` is the user id, so the BFF matches it with `userId`
            and returns it as `businessUserId`. A person missing from a settings list gets the Main API
            defaults (ALLOW, enabled) and `businessUserId = userId`.
@@ -503,7 +513,8 @@ members:
                         effectivePolicy: BLOCK
                         source: MEMBER
                         selectablePolicies: [WARN, BLOCK]
-                        radiusMeters: 150
+                        radiusMeters: 40
+                        geofenceZone: {id: 18, name: Terraza, primary: false}
                       autoClocking:
                         businessEnabled: true
                         memberEnabled: true
@@ -593,7 +604,7 @@ members:
                         entryDeviationSeconds: null
                         chips: []
                     clockInRules:
-                      geofencing: {businessPolicy: WARN, memberPolicy: ALLOW, effectivePolicy: WARN, source: BUSINESS, selectablePolicies: [WARN, BLOCK], radiusMeters: 150}
+                      geofencing: {businessPolicy: WARN, memberPolicy: ALLOW, effectivePolicy: WARN, source: BUSINESS, selectablePolicies: [WARN, BLOCK], radiusMeters: 50, geofenceZone: {id: 9, name: Principal, primary: true}}
                       autoClocking: {businessEnabled: true, memberEnabled: true, effectiveEnabled: true, source: BUSINESS}
                       customRuleCount: 0
                       followsBusiness: true

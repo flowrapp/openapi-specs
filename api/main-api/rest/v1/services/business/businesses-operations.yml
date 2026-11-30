@@ -72,8 +72,13 @@ businesses:
     put:
       summary: Update business geofence
       description: >
-        Replaces the business geofence center and radius. Only the business owner may update the
-        latitude, longitude, and area.
+        Replaces the center and radius of the primary geofence zone only. The body,
+        the `204`, and errors `1094`, `1020` and `1006` are unchanged. Secondaries
+        and assignments are not modified, and members who have a secondary keep it.
+        The primary's name is not changed; `replaceBusinessGeofenceZone` is the
+        operation that can rename it, and on the primary it performs this same
+        circle update. Geofence presence is not cleared. Requires `BUSINESS_EDIT`.
+        On success the business emits a `PERMISSIONS` sync signal to its members.
       tags:
         - Businesses
       operationId: updateBusinessGeofence
@@ -141,6 +146,15 @@ businesses:
         When provided, search filters by a case-insensitive substring of the business name only;
         surrounding whitespace is ignored, blank values return all memberships, and `%` and `_`
         are treated as literal characters.
+        `location` stays present and non-null. It is the caller's effective geofence
+        zone for that membership, or the primary when the caller has `BUSINESS_EDIT`
+        (see `BusinessResponseDTO.location`). `primaryLocation` and
+        `clockingGeofenceZone` are additive and optional. `clockingGeofenceZone` is
+        the zone manual and automatic clocking use, with no `BUSINESS_EDIT`
+        exception. A caller with `BUSINESS_EDIT` and a secondary assigned still
+        receives the primary in `location`; an installed app therefore clocks
+        against the primary, manually and automatically, until it reads
+        `clockingGeofenceZone`.
       tags:
         - Businesses
       operationId: getUserBusinesses
@@ -177,6 +191,17 @@ businesses:
                       latitude: 30.5
                       longitude: 50.5
                       area: 5.3
+                    primaryLocation:
+                      latitude: 30.5
+                      longitude: 50.5
+                      area: 5.3
+                    clockingGeofenceZone:
+                      id: 9
+                      name: Principal
+                      latitude: 30.5
+                      longitude: 50.5
+                      area: 5.3
+                      primary: true
                     userRole: "OWNER"
                     permissions: [TEAM_VIEW, TEAM_INVITE, CONTRACTS_MANAGE, WORKLOGS_VIEW, WORKLOGS_MANAGE, ATTENDANCE_VIEW, ATTENDANCE_MANAGE, SCHEDULE_VIEW, SCHEDULE_MANAGE, SHIFT_CHANGES_APPROVE, REPORTS_VIEW, REPORTS_EXPORT, CLOCKING_SETTINGS_MANAGE, BUSINESS_EDIT]
                     accessRole: null
@@ -194,9 +219,20 @@ businesses:
                     country: "España"
                     postalCode: "11160"
                     location:
+                      latitude: 36.28
+                      longitude: -6.09
+                      area: 40
+                    primaryLocation:
                       latitude: 32.0
                       longitude: 51.2
-                      area: 3.2
+                      area: 80
+                    clockingGeofenceZone:
+                      id: 55
+                      name: Terraza
+                      latitude: 36.28
+                      longitude: -6.09
+                      area: 40
+                      primary: false
                     userRole: "EMPLOYEE"
                     permissions: [TEAM_VIEW, WORKLOGS_VIEW, REPORTS_VIEW]
                     accessRole: {id: 7, name: Encargado}
@@ -348,6 +384,9 @@ businesses:
         operation; the MANAGER role is not sufficient. The user's historical data (worklogs,
         contracts, reports) is preserved. The identity document of the membership is kept
         and stops counting for uniqueness in the business. An OWNER cannot be removed.
+        In the same transaction the server deletes this member's geofence-zone assignment,
+        if any, and this member's geofence presence. A later invitation reuses the
+        membership and starts on the primary, with no previous assignment.
       tags:
         - Businesses
       operationId: removeBusinessUser

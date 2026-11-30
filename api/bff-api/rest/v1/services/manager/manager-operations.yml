@@ -270,8 +270,11 @@ manager:
     put:
       summary: Update manager business geofence
       description: >
-        Replaces the business geofence center and radius. Only the authenticated business owner
-        may update the latitude, longitude, and area.
+        Forwards to Main `updateBusinessGeofence`. Replaces the center and radius of the
+        primary geofence zone only. The body, the `204`, and errors `1094`, `1020` and
+        `1006` are unchanged. Secondaries, assignments and the primary's name are not
+        modified. Geofence presence is not cleared. Requires `BUSINESS_EDIT`. On success
+        Main emits a `PERMISSIONS` sync signal.
       tags:
         - Manager
       operationId: updateManagerBusinessGeofence

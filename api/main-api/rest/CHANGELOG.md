@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.0.131 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. Coordinate with BFF API 0.0.126 (proposal). `info.version` stays `0.0.122`, the same as the other unpublished proposals. Several geofence zones per business (FLO-5). Main implementation pending approval of this contract.
+
+### Added
+
+- `getBusinessGeofenceZones`, `createBusinessGeofenceZone`, `replaceBusinessGeofenceZone` and `deleteBusinessGeofenceZone` (`/api/v1/businesses/{businessId}/geofence-zones` and `.../{geofenceZoneId}`). The primary and every active secondary, including secondaries assigned to nobody. Create is a secondary only (`201`). Replace writes the name and the circle of any active zone. Delete of a secondary removes its assignments and those members return to the primary (`204`); delete of the primary is `409` `1178`. List requires `BUSINESS_EDIT` or `CLOCKING_SETTINGS_MANAGE`. Writes require `BUSINESS_EDIT`. Core permissions: no plan feature and no `1155`. `assignedCount` is always present. `assignedUserIds` is present only with `TEAM_VIEW`.
+- `getBusinessUserGeofenceZone` and `replaceBusinessUserGeofenceZones` (`/api/v1/businesses/{businessId}/users/{userId}/geofence-zones`). The read requires `TEAM_VIEW` and returns the member's effective geofence zone. The write requires `CLOCKING_SETTINGS_MANAGE`. Body `geofenceZoneIds`: empty returns the member to the primary; one id assigns that secondary; more than one id, or the primary's id, is `400` `1179`. A member with `BUSINESS_EDIT` may be assigned a secondary.
+- `GeofenceZoneDTO`, `GeofenceZoneWriteRequestDTO`, `BusinessGeofenceZoneDTO` and `GeofenceZoneAssignmentRequestDTO`. The name is not `zone`: that property remains the IANA time zone.
+- Optional `primaryLocation` and `clockingGeofenceZone` on `BusinessResponseDTO` (`getUserBusinesses`). Neither is required. `clockingGeofenceZone` is the zone manual and automatic clocking use.
+- Optional `geofenceZoneId`, `geofenceZoneName` and `primary` on `AttendanceGeofenceCheckDTO`. Null on a check stored before geofence zones existed (the primary of that moment, not identified). Not added to `required`.
+- Functional codes `1175` `GEOFENCE_ZONE_NAME_INVALID` (400), `1176` `GEOFENCE_ZONE_NAME_ALREADY_EXISTS` (409), `1177` `GEOFENCE_ZONE_NOT_FOUND` (404), `1178` `PRIMARY_GEOFENCE_ZONE_NOT_DELETABLE` (409), `1179` `GEOFENCE_ZONE_ASSIGNMENT_INVALID` (400) and `1180` `GEOFENCE_ZONE_ASSIGNMENT_CONFLICT` (409). `1094` stays the invalid-circle code. `1021` stays the IANA time zone code and is not reused. `1126` is reused when the target is not an active member.
+
+### Changed
+
+- `location` on `getUserBusinesses` stays required and non-null. It is the caller's effective geofence zone, or the primary when the caller has `BUSINESS_EDIT`. A caller with `BUSINESS_EDIT` and a secondary assigned receives the primary. An installed app then uses the primary for manual BLOCK and for automatic clocking until it reads `clockingGeofenceZone`. That gap is accepted. The schema of `LocationDTO` is unchanged.
+- `updateBusinessGeofence` still edits only the primary circle, with the same body, `204` and errors `1094`, `1020` and `1006`. It does not rename the primary, does not touch secondaries or assignments, and does not clear geofence presence. `replaceBusinessGeofenceZone` on the primary is the same circle update and also replaces the name; it does not fail because the zone is the primary.
+- A geofence check is stored, with the zone that was evaluated, for WARN (inside, outside and missing location), for BLOCK when the clock is accepted (inside the zone, with a location), for ALLOW when the request includes a location, and for an automatic clock-in or clock-out. A rejected BLOCK action stores nothing. ALLOW without a location stores nothing. The automatic check is INSIDE with `distanceMeters` null: the event body still has no coordinates and no geofence zone id. The 25 m margin and `OUTSIDE_GEOFENCE` stay WARN-only. `evidence.geofenceChecks` lists every stored check of that worklog, and stays empty for every other incident type.
+- Changing a secondary's center or radius deletes the geofence presence of its assigned members. Changing or clearing an assignment deletes that member's presence. Removing a member deletes the assignment and the presence. The primary circle update does not delete presence. A repeated assignment that changes nothing deletes nothing.
+- Those writes emit the existing `PERMISSIONS` sync signal to every member of the business. No new topic.
+
+### Deployment
+
+- Order: this contract, then Main, then the BFF, then the app. No tag in this change. While nobody has a secondary, `location` matches today's primary.
+- `location` must stay present and non-null. The current BFF treats it as non-null.
+
+### Rollback
+
+- Revert this spec. No data migration in this repository. A client that already calls the new paths receives 404 from an older Main API. Clients that ignore unknown properties keep working against a server that sends the new fields.
+
 ## 0.0.130 (proposal, pending approval)
 
 Spec only. No repository tag is created by this change. Coordinate with BFF API 0.0.125 (proposal). `info.version` stays `0.0.122`, the same as the other unpublished proposals. Partial update of the authenticated user's display name and phone (FLO-20). Main implementation pending approval of this contract.

@@ -61,7 +61,7 @@ OR ( s.businessId == b AND ( s.audience == MEMBERS OR (s.audience == OWNERS AND 
 
 `USERS` means "only `userIds`".
 
-## Topics (phase 1)
+## Topics
 
 | Topic | Emitted when | Audience |
 |---|---|---|
@@ -70,6 +70,9 @@ OR ( s.businessId == b AND ( s.audience == MEMBERS OR (s.audience == OWNERS AND 
 | `SCHEDULE` | planning published (`MEMBERS`); planning created/solved/draft edits, recurring schedule, schedule exceptions, business shifts, generation settings (`OWNERS`); approved shift change (`MEMBERS`) | see left |
 | `SHIFT_CHANGES` | any shift-exchange / schedule-change request transition | `OWNERS` + request recipients |
 | `REPORTS` | the asynchronous daily report recalculation finished | `OWNERS` + the worker |
+| `PERMISSIONS` | an access role or its assignment changes; the business plan changes; a geofence zone is created, replaced (including the primary via `PUT .../geofence`) or deleted; a member's geofence-zone assignment changes | `MEMBERS` (every member of the business) |
+
+`PERMISSIONS` is the invalidation for geofence zones in this version. There is no separate geofence topic. Clients refetch businesses. Installed apps re-register the clocking circle from `location`; newer apps read `clockingGeofenceZone`. Unknown topic values stay ignored.
 
 ## SSE stream (BFF → app)
 

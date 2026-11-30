@@ -85,7 +85,35 @@ components:
           description: Postal code of the business
           example: "11160"
         location:
+          description: >
+            Present and never null. Circle the caller should keep using until
+            the app reads `clockingGeofenceZone`. It is the caller's effective
+            geofence zone for this membership (the assigned secondary, or the
+            primary when there is no assignment), except when the caller has
+            `BUSINESS_EDIT`: then it is the primary, the same center and radius
+            as `primaryLocation`. The exception keeps an installed app from
+            saving a secondary over the primary in the workplace editor. That
+            caller, with a secondary assigned, clocks against the primary until
+            the app uses `clockingGeofenceZone`. The gap is accepted for manual
+            BLOCK and for automatic clocking. This is not the IANA time zone
+            (`zone`).
           $ref: '#/components/schemas/LocationDTO'
+        primaryLocation:
+          description: >
+            Primary geofence of the business, the same center and radius for
+            every member. Additive: absent on a server that predates this field.
+            The workplace editor reads this. Not the IANA time zone (`zone`).
+          allOf:
+            - $ref: '#/components/schemas/LocationDTO'
+        clockingGeofenceZone:
+          description: >
+            Geofence zone this membership clocks against, including for a caller
+            who has `BUSINESS_EDIT`: the assigned secondary, or the primary when
+            there is no assignment. Not limited by the `location` safeguard.
+            Additive: absent on a server that predates this field. Not the IANA
+            time zone (`zone`).
+          allOf:
+            - $ref: '../geofenceZones/components.yml#/components/schemas/GeofenceZoneDTO'
         userRole:
           type: string
           description: Role of the current authenticated user in the business

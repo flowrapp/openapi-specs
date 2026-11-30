@@ -19,6 +19,12 @@ worker:
         the `startDate` day in the business zone and continues through the `endDate` day. An
         EMPLOYEE with `contractStatus` UPCOMING or NONE receives `permissions` [] and the Main API
         responds 403 with code 1104 EMPLOYEE_WITHOUT_ACTIVE_CONTRACT on business endpoints.
+        `location` stays present and non-null and is forwarded from Main unchanged: the
+        caller's effective geofence zone, or the primary when the caller has `BUSINESS_EDIT`.
+        `primaryLocation` and `clockingGeofenceZone` are forwarded when Main sends them and
+        are optional. The new app clocks with `clockingGeofenceZone`. An installed app keeps
+        using `location`, including the accepted gap for a caller who has `BUSINESS_EDIT`
+        and a secondary assigned.
       tags:
         - Worker
       operationId: getWorkerBusinesses
@@ -54,6 +60,17 @@ worker:
                     latitude: 36.19
                     longitude: -5.99
                     area: 50.0
+                  primaryLocation:
+                    latitude: 36.19
+                    longitude: -5.99
+                    area: 50.0
+                  clockingGeofenceZone:
+                    id: 9
+                    name: Principal
+                    latitude: 36.19
+                    longitude: -5.99
+                    area: 50.0
+                    primary: true
                   userRole: "OWNER"
                   permissions: [TEAM_VIEW, TEAM_INVITE, CONTRACTS_MANAGE, WORKLOGS_VIEW, WORKLOGS_MANAGE, ATTENDANCE_VIEW, ATTENDANCE_MANAGE, SCHEDULE_VIEW, SCHEDULE_MANAGE, SHIFT_CHANGES_APPROVE, REPORTS_VIEW, REPORTS_EXPORT, CLOCKING_SETTINGS_MANAGE, BUSINESS_EDIT, PERSONAL_DATA_VIEW]
                   accessRole: null
@@ -75,6 +92,17 @@ worker:
                     latitude: 36.28
                     longitude: -6.09
                     area: 40.0
+                  primaryLocation:
+                    latitude: 36.277
+                    longitude: -6.088
+                    area: 80.0
+                  clockingGeofenceZone:
+                    id: 55
+                    name: Terraza
+                    latitude: 36.28
+                    longitude: -6.09
+                    area: 40.0
+                    primary: false
                   userRole: "EMPLOYEE"
                   permissions: []
                   accessRole:
@@ -140,7 +168,8 @@ worker:
       summary: Clock in
       description: >
         Records the start of a work session for the authenticated worker at the specified business.
-        Pass-through to the main API.
+        Pass-through to the main API. Main evaluates the worker's effective geofence zone
+        and stores the geofence check described on `clockIn`. This request body does not change.
       tags:
         - Worker
       operationId: workerClockIn
@@ -192,6 +221,8 @@ worker:
         Repeating the request with the same event ID and payload does not create a duplicate event.
         New device clients should use `PUT /api/v1/device/businesses/{businessId}/geofence-events/{eventId}`
         with a geofence device credential. This authenticated endpoint remains available for compatibility.
+        The body is unchanged. When Main clocks the member in or out, it stores the geofence check
+        described on the Main API operation.
       tags:
         - Worker
       operationId: upsertWorkerGeofenceEvent
@@ -247,6 +278,8 @@ worker:
         Records the end of an active work session for the authenticated worker.
         Pass-through to the main API. A break still open is ended by the Main API at the
         clock-out instant; the returned `durationSeconds` is net of breaks.
+        Main evaluates the worker's effective geofence zone and stores the geofence check
+        described on `clockOut`. This request body does not change.
       tags:
         - Worker
       operationId: workerClockOut
