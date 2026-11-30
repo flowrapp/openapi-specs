@@ -33,7 +33,10 @@ info:
     | approve*, createScheduleChangeRequest, cancelScheduleChangeRequest, reviewer view and reviewer rejection of shift-change requests | SHIFT_CHANGES_APPROVE |
     | exportManagerWorkedHoursReportPdf, requestBusinessWorkedHoursReport, getManagerHoursMonths, getManagerHoursRange, getManagerHoursPeople | REPORTS_EXPORT |
     | getManagerBusiness*Settings, updateManagerBusiness*Setting(s)/Policy/Preference | CLOCKING_SETTINGS_MANAGE |
-    | updateManagerBusinessProfile, updateManagerBusinessGeofence | BUSINESS_EDIT |
+    | updateManagerBusinessProfile, updateManagerBusinessGeofence, createManagerBusinessGeofenceZone, replaceManagerBusinessGeofenceZone, deleteManagerBusinessGeofenceZone | BUSINESS_EDIT |
+    | getManagerBusinessGeofenceZones | BUSINESS_EDIT or CLOCKING_SETTINGS_MANAGE. `assignedUserIds` is omitted without TEAM_VIEW |
+    | getBusinessMemberGeofenceZone | TEAM_VIEW |
+    | replaceBusinessMemberGeofenceZones | CLOCKING_SETTINGS_MANAGE |
     | removeBusinessMember, getAccessRoles, createAccessRole, replaceAccessRole, deleteAccessRole, updateMemberAccessRole | OWNER |
     | getWorkerHoursMonths, getWorkerWorkedHoursReportPdf | current or past membership (no contract check); always the caller's own data (never REPORTS_EXPORT, no user parameter) |
     | getWorkerProfile | active membership. Own phone and document, no PERSONAL_DATA_VIEW. No contract check and no 1104. jobRole {id, name} comes from the contract in force in Main getCurrentUserContracts and is null only without one |
@@ -41,6 +44,8 @@ info:
     | updateCurrentUserProfile | authenticated session. Global name and phone, not a business permission |
     | receiveClerkWebhook | public. Forwards the raw body and Svix headers. The Main API verifies the signature |
     | worker, me and team-schedule operations | membership only |
+
+    Geofence-zone reads and writes are core. They belong to no plan feature and do not return `1155`.
 
     ## Business plans and features
 
@@ -251,6 +256,8 @@ paths:
     $ref: "v1/services/members/members-operations.yml#/members/member-profile"
   "/api/v1/businesses/{businessId}/members/{userId}/access-role":
     $ref: "v1/services/members/access-roles-operations.yml#/accessRoles/member-access-role"
+  "/api/v1/businesses/{businessId}/members/{userId}/geofence-zones":
+    $ref: "v1/services/members/geofence-zones-operations.yml#/geofenceZones/member"
   "/api/v1/businesses/{businessId}/access-roles":
     $ref: "v1/services/members/access-roles-operations.yml#/accessRoles/collection"
   "/api/v1/businesses/{businessId}/access-roles/{accessRoleId}":
@@ -352,6 +359,10 @@ paths:
   "/api/v1/manager/businesses/{businessId}/geofence":
     $ref: "v1/services/manager/manager-operations.yml#/manager/business-geof\
       ence"
+  "/api/v1/manager/businesses/{businessId}/geofence-zones":
+    $ref: "v1/services/manager/geofence-zones-operations.yml#/geofenceZones/collection"
+  "/api/v1/manager/businesses/{businessId}/geofence-zones/{geofenceZoneId}":
+    $ref: "v1/services/manager/geofence-zones-operations.yml#/geofenceZones/item"
   "/api/v1/manager/businesses/{businessId}/settings/auto-clocking":
     $ref: "v1/services/settings/settings-operations.yml#/settings/manager-bu\
       siness-auto-clocking"

@@ -43,7 +43,31 @@ components:
           description: Postal code of the business
           example: "11160"
         location:
+          description: >
+            Present and never null. Forwarded from Main `getUserBusinesses.location`.
+            The caller's effective geofence zone for this membership, or the
+            primary when the caller has `BUSINESS_EDIT`. The BFF does not replace
+            it with null. Installed apps keep reading it. A caller with
+            `BUSINESS_EDIT` and a secondary assigned receives the primary here,
+            for manual BLOCK and for automatic clocking, until the app reads
+            `clockingGeofenceZone`. Not the IANA time zone (`zone`).
           $ref: '../common/components.yml#/components/schemas/LocationDTO'
+        primaryLocation:
+          description: >
+            Primary geofence of the business, forwarded from Main
+            `getUserBusinesses.primaryLocation`. Additive: absent when Main omits
+            it. The workplace editor reads this. Not the IANA time zone (`zone`).
+          allOf:
+            - $ref: '../common/components.yml#/components/schemas/LocationDTO'
+        clockingGeofenceZone:
+          description: >
+            Geofence zone this membership clocks against, forwarded from Main
+            `getUserBusinesses.clockingGeofenceZone`. The assigned secondary, or
+            the primary when there is no assignment, including when the caller
+            has `BUSINESS_EDIT`. Additive: absent when Main omits it. Not the
+            IANA time zone (`zone`).
+          allOf:
+            - $ref: '../geofenceZones/components.yml#/components/schemas/GeofenceZoneDTO'
         userRole:
           type: string
           description: Role of the current user in this business

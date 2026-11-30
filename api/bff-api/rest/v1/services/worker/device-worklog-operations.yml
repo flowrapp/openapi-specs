@@ -7,8 +7,9 @@ deviceWorklogs:
         the credential user, who must be a business member. The BFF forwards the header to
         Main and never logs the credential header or value. Same workerClockOut command,
         response and idempotency: retry with the same idempotencyId and command content.
-        BLOCK rejects outside or missing location with 403 1100; WARN allows and records the
-        check. An open break ends at clock-out.
+        The area is the member's effective geofence zone. BLOCK outside that zone or without a
+        location rejects with 403 1100 and stores nothing; WARN, BLOCK inside the zone with a
+        location, and ALLOW with a location record the check. An open break ends at clock-out.
       operationId: deviceClockOut
       tags: [Worker]
       security:

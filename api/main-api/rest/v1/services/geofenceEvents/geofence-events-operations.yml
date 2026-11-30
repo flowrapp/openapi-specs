@@ -9,6 +9,14 @@ geofenceEvents:
         not create a duplicate event. New device clients should use
         `PUT /api/v1/device/businesses/{businessId}/geofence-events/{eventId}` with a geofence
         device credential. This authenticated endpoint remains available for compatibility.
+        The body is unchanged: no coordinates and no geofence zone id. When processing the
+        event clocks the member in or out, the server stores a geofence check of that action
+        for the member's effective geofence zone resolved at that moment (the assigned
+        secondary, or the primary). The outcome is INSIDE and distanceMeters is null, because
+        the device does not send a location; areaMeters is that zone's radius. The check does
+        not open OUTSIDE_GEOFENCE. An event that does not clock does not add a check. The
+        installed-app gap is unchanged: a caller with BUSINESS_EDIT receives the primary in
+        `location`, so an old app registers and auto-clocks the primary.
       tags:
         - Businesses
       operationId: upsertGeofenceEvent

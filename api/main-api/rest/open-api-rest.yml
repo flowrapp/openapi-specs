@@ -38,8 +38,13 @@ info:
     | getBusinessReports, getWeeklyHoursReport | REPORTS_VIEW |
     | exportBusinessWorkedHoursReportPdf, requestBusinessWorkedHoursReport, getBusinessWorkedHoursMonths, getBusinessWorkedHoursRange, getBusinessWorkedHoursPeople | REPORTS_EXPORT |
     | business and per-member auto-clocking and geofencing settings (read and write), updateBusinessWorklogSettings, updateAttendanceTolerance | CLOCKING_SETTINGS_MANAGE |
-    | updateBusinessProfile, updateBusinessGeofence | BUSINESS_EDIT |
+    | updateBusinessProfile, updateBusinessGeofence, createBusinessGeofenceZone, replaceBusinessGeofenceZone, deleteBusinessGeofenceZone | BUSINESS_EDIT |
+    | getBusinessGeofenceZones | BUSINESS_EDIT or CLOCKING_SETTINGS_MANAGE. `assignedUserIds` is omitted without TEAM_VIEW |
+    | getBusinessUserGeofenceZone | TEAM_VIEW |
+    | replaceBusinessUserGeofenceZones | CLOCKING_SETTINGS_MANAGE |
     | removeBusinessUser, access-role operations, updateBusinessUserAccessRole | OWNER |
+
+    Geofence-zone reads and writes are core. They belong to no plan feature and do not return `1155`.
 
     ## Business plans and features
 
@@ -180,6 +185,12 @@ paths:
   "/api/v1/businesses/{businessId}/geofence":
     $ref: "v1/services/business/businesses-operations.yml#/businesses/update\
       -business-geofence"
+  "/api/v1/businesses/{businessId}/geofence-zones":
+    $ref: "v1/services/business/geofence-zones-operations.yml#/geofenceZones/collection"
+  "/api/v1/businesses/{businessId}/geofence-zones/{geofenceZoneId}":
+    $ref: "v1/services/business/geofence-zones-operations.yml#/geofenceZones/item"
+  "/api/v1/businesses/{businessId}/users/{userId}/geofence-zones":
+    $ref: "v1/services/business/geofence-zones-operations.yml#/geofenceZones/member"
   "/api/v1/businesses/{businessId}/settings/auto-clocking":
     $ref: "v1/services/settings/settings-operations.yml#/settings/business-a\
       uto-clocking"

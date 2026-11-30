@@ -6,8 +6,10 @@ deviceWorklogs:
         Uses only X-Geofence-Credential, not bearer authentication, for a worklog owned by
         the credential user, who must be a business member. Never log the credential header
         or value. Same clock-out command, response and idempotency as clockOut: retry with the
-        same idempotencyId and command content. BLOCK rejects outside or missing location with
-        403 1100; WARN allows and records the check. An open break ends at clock-out.
+        same idempotencyId and command content. The area is the member's effective geofence
+        zone. BLOCK outside that zone or without a location rejects with 403 1100 and stores
+        nothing; WARN, BLOCK inside the zone with a location, and ALLOW with a location record
+        the check described on clockOut. An open break ends at clock-out.
       operationId: deviceClockOut
       tags: [Worklogs]
       security:

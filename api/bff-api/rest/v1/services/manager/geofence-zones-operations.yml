@@ -1,0 +1,377 @@
+geofenceZones:
+  collection:
+    get:
+      summary: List manager geofence zones
+      description: >
+        Forwards to Main `getBusinessGeofenceZones`. Returns the primary and
+        every active secondary, including secondaries assigned to nobody.
+        Requires `BUSINESS_EDIT` or `CLOCKING_SETTINGS_MANAGE` (`403` `1020`).
+        Core permissions: no plan feature and no `1155`. `assignedCount` is
+        always present. `assignedUserIds` is present only when the caller has
+        `TEAM_VIEW`. The BFF does not add ids the Main API omitted.
+      tags:
+        - Manager
+      operationId: getManagerBusinessGeofenceZones
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Active geofence zones of the business. The primary is always included.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '../../components/geofenceZones/components.yml#/components/schemas/BusinessGeofenceZoneDTO'
+              example:
+                - id: 9
+                  name: Principal
+                  latitude: 36.19
+                  longitude: -5.99
+                  area: 50
+                  primary: true
+                  assignedCount: 0
+                  assignedUserIds: []
+                - id: 18
+                  name: Terraza
+                  latitude: 36.1912
+                  longitude: -5.991
+                  area: 40
+                  primary: false
+                  assignedCount: 2
+                  assignedUserIds: [41, 42]
+        '401':
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 401
+                detail: Unauthorized
+        '403':
+          description: The caller lacks both permissions or is not a member of the business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 403
+                detail: "1020 - user lacks permission BUSINESS_EDIT or CLOCKING_SETTINGS_MANAGE in business"
+        '404':
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+      x-functional-errors:
+        - 1006
+        - 1020
+    post:
+      summary: Create a secondary geofence zone
+      description: >
+        Forwards to Main `createBusinessGeofenceZone`. Creates a secondary and
+        never the primary. Requires `BUSINESS_EDIT`. Same body, status codes
+        and functional errors as the Main API operation. On success Main emits
+        a `PERMISSIONS` sync signal.
+      tags:
+        - Manager
+      operationId: createManagerBusinessGeofenceZone
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        description: Name and circle of the secondary geofence zone
+        content:
+          application/json:
+            schema:
+              $ref: '../../components/geofenceZones/components.yml#/components/schemas/GeofenceZoneWriteRequestDTO'
+            example:
+              name: Terraza
+              latitude: 36.1912
+              longitude: -5.991
+              area: 40
+      responses:
+        '201':
+          description: Secondary geofence zone created
+          content:
+            application/json:
+              schema:
+                $ref: '../../components/geofenceZones/components.yml#/components/schemas/BusinessGeofenceZoneDTO'
+              example:
+                id: 18
+                name: Terraza
+                latitude: 36.1912
+                longitude: -5.991
+                area: 40
+                primary: false
+                assignedCount: 0
+                assignedUserIds: []
+        '400':
+          description: The name is invalid (`1175`) or the circle is invalid (`1094`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                nameInvalid:
+                  value: {status: 400, detail: "1175 - geofence zone name is invalid"}
+                circleInvalid:
+                  value: {status: 400, detail: "1094 - business geofence is invalid"}
+        '401':
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 401
+                detail: Unauthorized
+        '403':
+          description: The caller lacks `BUSINESS_EDIT` or is not a member of the business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 403
+                detail: "1020 - user lacks permission BUSINESS_EDIT in business"
+        '404':
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+        '409':
+          description: Another active geofence zone of the business has the same name, ignoring case
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 409
+                detail: "1176 - geofence zone name already exists"
+      x-functional-errors:
+        - 1006
+        - 1020
+        - 1094
+        - 1175
+        - 1176
+
+  item:
+    put:
+      summary: Replace a manager geofence zone
+      description: >
+        Forwards to Main `replaceBusinessGeofenceZone`. Replaces the name and
+        circle of one active geofence zone, primary or secondary. Requires
+        `BUSINESS_EDIT`. When the id is the primary, the circle is the same
+        domain operation as `updateManagerBusinessGeofence` and the name is
+        replaced as well; the call does not fail because the zone is the
+        primary. Deleting presence, the name rules and the `PERMISSIONS`
+        signal are the Main API rules, forwarded unchanged.
+      tags:
+        - Manager
+      operationId: replaceManagerBusinessGeofenceZone
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: geofenceZoneId
+          in: path
+          required: true
+          description: Identifier of the geofence zone. Not the IANA time zone.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        description: Complete replacement of the name and circle
+        content:
+          application/json:
+            schema:
+              $ref: '../../components/geofenceZones/components.yml#/components/schemas/GeofenceZoneWriteRequestDTO'
+            example:
+              name: Terraza
+              latitude: 36.1915
+              longitude: -5.992
+              area: 45
+      responses:
+        '200':
+          description: Geofence zone replaced
+          content:
+            application/json:
+              schema:
+                $ref: '../../components/geofenceZones/components.yml#/components/schemas/BusinessGeofenceZoneDTO'
+              example:
+                id: 18
+                name: Terraza
+                latitude: 36.1915
+                longitude: -5.992
+                area: 45
+                primary: false
+                assignedCount: 2
+                assignedUserIds: [41, 42]
+        '400':
+          description: The name is invalid (`1175`) or the circle is invalid (`1094`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                nameInvalid:
+                  value: {status: 400, detail: "1175 - geofence zone name is invalid"}
+                circleInvalid:
+                  value: {status: 400, detail: "1094 - business geofence is invalid"}
+        '401':
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 401
+                detail: Unauthorized
+        '403':
+          description: The caller lacks `BUSINESS_EDIT` or is not a member of the business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 403
+                detail: "1020 - user lacks permission BUSINESS_EDIT in business"
+        '404':
+          description: Business not found, or the geofence zone is unknown, deleted, or belongs to another business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                businessNotFound:
+                  value: {status: 404, detail: "1006 - business does not exist"}
+                geofenceZoneNotFound:
+                  value: {status: 404, detail: "1177 - geofence zone not found"}
+        '409':
+          description: Another active geofence zone of the business has the same name, ignoring case
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 409
+                detail: "1176 - geofence zone name already exists"
+      x-functional-errors:
+        - 1006
+        - 1020
+        - 1094
+        - 1175
+        - 1176
+        - 1177
+    delete:
+      summary: Delete a secondary geofence zone
+      description: >
+        Forwards to Main `deleteBusinessGeofenceZone`. Deletes a secondary,
+        removes its assignments, and returns those members to the primary.
+        Requires `BUSINESS_EDIT`. The primary is `409` `1178`. Assigned members
+        do not block the delete. On success Main emits a `PERMISSIONS` sync
+        signal.
+      tags:
+        - Manager
+      operationId: deleteManagerBusinessGeofenceZone
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: geofenceZoneId
+          in: path
+          required: true
+          description: Identifier of the secondary geofence zone to delete
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '204':
+          description: Secondary geofence zone deleted. No response body.
+        '401':
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 401
+                detail: Unauthorized
+        '403':
+          description: The caller lacks `BUSINESS_EDIT` or is not a member of the business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 403
+                detail: "1020 - user lacks permission BUSINESS_EDIT in business"
+        '404':
+          description: Business not found, or the geofence zone is unknown, already deleted, or belongs to another business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                businessNotFound:
+                  value: {status: 404, detail: "1006 - business does not exist"}
+                geofenceZoneNotFound:
+                  value: {status: 404, detail: "1177 - geofence zone not found"}
+        '409':
+          description: The id is the primary geofence zone, which cannot be deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example:
+                status: 409
+                detail: "1178 - the primary geofence zone cannot be deleted"
+      x-functional-errors:
+        - 1006
+        - 1020
+        - 1177
+        - 1178

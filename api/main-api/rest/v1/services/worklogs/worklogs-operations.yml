@@ -8,11 +8,20 @@ worklogs:
         required. The backend fills it with the attendance match created for the
         new worklog, including a NOT_APPLICABLE match. The clock-in use case does
         not select the match; the API completes the identifier before it responds.
-        Geofencing policy (the more restrictive of the business and the user policy): BLOCK rejects a
-        clock-in outside the business area or without a location with 403 1100. WARN lets it through and,
-        when the location is more than 25 m outside the area or missing, opens an OUTSIDE_GEOFENCE
-        attendance incident on the new worklog, which therefore starts in PENDING_REVIEW, unless its match
-        is NOT_APPLICABLE (no published planning that day): then the check is only recorded. ALLOW never flags.
+        Geofencing policy (the more restrictive of the business and the user policy) is evaluated
+        against the caller's effective geofence zone: the secondary assigned to that membership,
+        or the primary when none is assigned. It is not `getUserBusinesses.location` when that
+        value is the primary only because the caller has `BUSINESS_EDIT`. BLOCK rejects a clock-in
+        outside that zone or without a location with 403 1100 and stores no check, because no
+        worklog is created. WARN lets it through and, when the location is more than 25 m outside
+        that zone or missing, opens an OUTSIDE_GEOFENCE attendance incident on the new worklog,
+        which therefore starts in PENDING_REVIEW, unless its match is NOT_APPLICABLE (no published
+        planning that day): then the check is only recorded. ALLOW never opens that incident.
+        A check of the zone that was evaluated is stored on the worklog for WARN (inside, outside
+        and missing location), for BLOCK when the clock-in is accepted (inside the zone, with a
+        location), and for ALLOW when the request includes a device location. ALLOW without a
+        location stores nothing. The 25 m margin applies only to WARN. The request body does not
+        change.
       tags:
         - Worklogs
       operationId: clockIn
@@ -85,11 +94,15 @@ worklogs:
         open attendance incident remains. Without ATTENDANCE, an ordinary manual close stays
         CONFIRMED when the open worklog was already confirmed; an existing review state is
         preserved. Report totals are recalculated asynchronously after the close.
-        Geofencing policy: as in clock-in, BLOCK rejects a clock-out outside the business area or without
-        a location with 403 1100, and WARN lets it through and records the check. When ATTENDANCE is
-        available, reconciliation can open (or keep) an OUTSIDE_GEOFENCE incident when the clock-out
-        location is more than 25 m outside the area or missing; without ATTENDANCE, the check is
-        retained without opening an attendance incident.
+        Geofencing policy: as in clock-in, against the caller's effective geofence zone. BLOCK
+        rejects a clock-out outside that zone or without a location with 403 1100 and stores no
+        check for the rejected attempt; the worklog stays open. WARN lets it through and records
+        the check. ALLOW with a device location records the check and does not open an incident;
+        ALLOW without a location stores nothing. BLOCK inside the zone, with a location, records
+        the check. The 25 m margin applies only to WARN. When ATTENDANCE is available,
+        reconciliation can open (or keep) an OUTSIDE_GEOFENCE incident when the clock-out
+        location is more than 25 m outside that zone or missing; without ATTENDANCE, the check is
+        retained without opening an attendance incident. The request body does not change.
       tags:
         - Worklogs
       operationId: clockOut

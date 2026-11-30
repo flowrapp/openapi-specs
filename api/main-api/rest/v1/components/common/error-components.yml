@@ -209,6 +209,12 @@ components:
         | 1172 | 410 | CONTRACT_AMENDMENT_VERSION_WITHDRAWN | this version of the contract amendment operation is withdrawn; use version 2 (recalculating with the same version does not help) |
         | 1173 | 409 | PLANNING_NOT_DELETABLE | planning can only be deleted while it is a draft |
         | 1174 | 400 | INVALID_USER_NAME | name is invalid |
+        | 1175 | 400 | GEOFENCE_ZONE_NAME_INVALID | geofence zone name is invalid |
+        | 1176 | 409 | GEOFENCE_ZONE_NAME_ALREADY_EXISTS | geofence zone name already exists |
+        | 1177 | 404 | GEOFENCE_ZONE_NOT_FOUND | geofence zone not found |
+        | 1178 | 409 | PRIMARY_GEOFENCE_ZONE_NOT_DELETABLE | the primary geofence zone cannot be deleted |
+        | 1179 | 400 | GEOFENCE_ZONE_ASSIGNMENT_INVALID | geofence zone assignment is invalid |
+        | 1180 | 409 | GEOFENCE_ZONE_ASSIGNMENT_CONFLICT | geofence zone assignment conflict |
 
         Codes 1087 and 1088 are the backend enum: PLANNING_ALREADY_EXISTS and PLANNING_VERSION_MISMATCH. Code 1086 (`SESSION_EXPIRED`) belonged to legacy in-house sessions and is removed with those routes; it is not free and must not be reused. Codes 1004, 1023, 1024, 1026 and 1027 belonged to legacy login, token refresh, OAuth and password reset and are removed with those routes; they are not free and must not be reused. Code 1003 (`INVALID_CREDENTIALS`) stays in the enum and must not be reused. No operation returns it: `getBusinessMemberProfile` takes the caller's id from Main `getCurrentUser`, because the Clerk session `sub` is not a numeric Flowrapp user id. Codes 1089–1092 belonged to weekly attendance periods, which were never implemented, and are removed with those routes. Code 1095 remains a separate PLANNING_ALREADY_EXISTS entry and is unchanged here. Code 1115 is raised by the BFF attendance screens (invalid `week`, `date` or `month`, or a `date` outside `week`). The message stays `attendance week or date is invalid`; no new code is allocated for an invalid month. No Main API operation returns it.
 
@@ -234,9 +240,11 @@ components:
 
         Code 1174 (`INVALID_USER_NAME`, 400, `name is invalid`) belongs to `updateCurrentUserProfile` (Main API 0.0.130, BFF API 0.0.125). It is a `name` that is null, or whose length after trimming leading and trailing whitespace is outside 2 to 80 characters. It is the full display name in `users.name`, the name managers see. It is not the Clerk username and it is not a uniqueness error. 1161 stays the phone code of the same operation and is checked after 1174. 1107 and 1108 stay the search-query length codes and are not reused.
 
+        Codes 1175–1180 belong to geofence zones (Main API 0.0.131, BFF API 0.0.126). 1175 (`GEOFENCE_ZONE_NAME_INVALID`) is a name that is empty after trim or longer than 80 characters. 1176 (`GEOFENCE_ZONE_NAME_ALREADY_EXISTS`) is the same name, ignoring case, as another active geofence zone of the business. 1177 (`GEOFENCE_ZONE_NOT_FOUND`) is an unknown, deleted, or other-business geofence zone; those cases are not distinguishable. 1178 (`PRIMARY_GEOFENCE_ZONE_NOT_DELETABLE`) is `DELETE` of the primary. 1179 (`GEOFENCE_ZONE_ASSIGNMENT_INVALID`) is more than one id, or the primary's id, in `geofenceZoneIds`. 1180 (`GEOFENCE_ZONE_ASSIGNMENT_CONFLICT`) is a race that would assign two secondaries to one member. 1094 stays the invalid-circle code and is checked after 1175. 1021 (`ZONE_ID_NOT_FOUND`) stays the IANA time zone code and is not reused. The messages do not echo the submitted name.
+
         Codes 1164–1166 belong to the worked-hours report custom range (Main API 0.0.121, BFF API 0.0.115). 1164 (`REPORT_RANGE_TOO_LONG`) is an export longer than the cap of its format: PDF 366 days, CSV 1461 days, inclusive, up to the effective end. 1165 (`REPORT_RANGE_OUT_OF_WINDOW`) is an export or a range summary whose from is before the first day of the 48-month window of getBusinessWorkedHoursMonths. 1166 (`REPORT_RANGE_IN_FUTURE`) applies only to an export with periodType RANGE (the custom date range) and to the range summary (getBusinessWorkedHoursRange), when to is after today in the business time zone. It never applies to MONTH or YEAR: the current month or year is still accepted and truncated to today. They are checked after 1025 and 1114, in the order 1166, 1165, 1164. The deprecated requestBusinessWorkedHoursReport returns none of them. 1025 stays the generic date-range code and is not reused for these cases, so the app can show a specific text for each.
 
-        Code 1126 (`BUSINESS_MEMBER_NOT_FOUND`) is also returned by Main API `getBusinessUserPersonalData`, `replaceBusinessUserIdentityDocument`, `deleteBusinessUserIdentityDocument` and `deleteBusinessUserAvatar` when the target is not an active member. The BFF member profile and the manager personal-data routes forward it. It is no longer BFF-only.
+        Code 1126 (`BUSINESS_MEMBER_NOT_FOUND`) is also returned by Main API `getBusinessUserPersonalData`, `replaceBusinessUserIdentityDocument`, `deleteBusinessUserIdentityDocument`, `deleteBusinessUserAvatar`, `getBusinessUserGeofenceZone` and `replaceBusinessUserGeofenceZones` when the target is not an active member. The BFF member profile, the manager personal-data routes and the member geofence-zone routes forward it. It is no longer BFF-only.
       enum:
         - 1000
         - 1001
@@ -401,3 +409,9 @@ components:
         - 1172
         - 1173
         - 1174
+        - 1175
+        - 1176
+        - 1177
+        - 1178
+        - 1179
+        - 1180
