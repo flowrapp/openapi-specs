@@ -63,7 +63,10 @@ settings:
         Returns only the authenticated user's effective geofencing policy for
         this business: the more restrictive of the business-wide and individual
         policies, ordered ALLOW < WARN < BLOCK. Missing settings default to ALLOW.
-        Applies to both clock-in and clock-out. The user is identified by the
+        Applies to both clock-in and clock-out. `effectiveBlockScope` is the
+        own blockScope of the user when set, otherwise the business blockScope;
+        it limits which clock action BLOCK prevents and has no effect unless
+        `effectivePolicy` is BLOCK. The user is identified by the
         bearer token, not by a supplied user identifier. Requires a membership
         in this business (OWNER or EMPLOYEE).
       tags: [Settings]
@@ -88,6 +91,7 @@ settings:
                 $ref: "../../components/settings/components.yml#/components/schemas/CurrentUserGeofencingSettingsDTO"
               example:
                 effectivePolicy: WARN
+                effectiveBlockScope: BOTH
         "401":
           description: Authentication is required
           content:
@@ -122,7 +126,10 @@ settings:
         for every current business user, regardless of role. Missing business
         and individual settings default to ALLOW. `effectivePolicy` is the more
         restrictive policy, ordered ALLOW < WARN < BLOCK, for both clock-in and
-        clock-out outside the geofence. Requires an OWNER membership.
+        clock-out outside the geofence. `blockScope` is the business-wide scope
+        (CLOCK_IN, CLOCK_OUT or BOTH, BOTH when none is stored). Each user's
+        `effectiveBlockScope` is the user's own scope when set, otherwise this
+        one. Requires `CLOCKING_SETTINGS_MANAGE`.
       tags: [Settings]
       operationId: getBusinessGeofencingSettings
       security:
@@ -145,6 +152,7 @@ settings:
                 $ref: "../../components/settings/components.yml#/components/schemas/GeofencingSettingsDTO"
               example:
                 policy: WARN
+                blockScope: BOTH
                 users:
                   - businessUserId: 101
                     avatarUrl: null
@@ -152,6 +160,8 @@ settings:
                     role: EMPLOYEE
                     policy: BLOCK
                     effectivePolicy: BLOCK
+                    blockScope: CLOCK_OUT
+                    effectiveBlockScope: CLOCK_OUT
                   - businessUserId: 102
                     avatarUrl: null
                     name: Luis Pérez
@@ -171,14 +181,14 @@ settings:
               schema:
                 $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Current user is not the owner of the business
+          description: Current user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
                 $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -193,11 +203,14 @@ settings:
     patch:
       summary: Update business geofencing policy
       description: >-
-        Sets only the business-wide geofencing policy for clock-in and clock-out;
-        individual policies are retained. The effective policy is the more
-        restrictive of the business-wide and individual policies, ordered
-        ALLOW < WARN < BLOCK. Requires an OWNER membership. Sending the same
-        value repeatedly is safe.
+        Sets the business-wide geofencing policy for clock-in and clock-out and,
+        when `blockScope` is sent, the business-wide block scope. Omitted
+        `blockScope` keeps the stored value. Individual policies and their own
+        block scopes are retained. The effective policy is the more restrictive
+        of the business-wide and individual policies, ordered ALLOW < WARN < BLOCK.
+        Requires `CLOCKING_SETTINGS_MANAGE`. Sending the same value repeatedly is safe.
+        On success the business emits the `PERMISSIONS` sync signal to its members,
+        so clients refetch their effective policy.
       tags: [Settings]
       operationId: updateBusinessGeofencingPolicy
       security:
@@ -213,13 +226,14 @@ settings:
             minimum: 1
       requestBody:
         required: true
-        description: Desired business-wide geofencing policy
+        description: Desired business-wide geofencing policy and block scope
         content:
           application/json:
             schema:
               $ref: "../../components/settings/components.yml#/components/schemas/GeofencingPolicyRequestDTO"
             example:
               policy: BLOCK
+              blockScope: CLOCK_IN
       responses:
         "204":
           description: Business geofencing policy updated successfully
@@ -236,14 +250,14 @@ settings:
               schema:
                 $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Current user is not the owner of the business
+          description: Current user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
                 $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -259,12 +273,16 @@ settings:
     patch:
       summary: Update a business user's geofencing policy
       description: >-
-        Sets only the policy for the specified business user, who must belong
-        to the requested business. The effective policy for clock-in and
-        clock-out is the more restrictive of the business-wide and individual
-        policies, ordered ALLOW < WARN < BLOCK. An individual policy cannot
-        relax the business-wide policy and is retained when that policy changes.
-        Requires an OWNER membership. Sending the same value repeatedly is safe.
+        Sets only the policy and the own block scope of the specified business
+        user, who must belong to the requested business. `blockScope: INHERIT`
+        removes the own value, so the business blockScope applies again; omitted
+        keeps the stored value. The own block scope overrides the business
+        blockScope for this user. The effective policy for clock-in and clock-out
+        is the more restrictive of the business-wide and individual policies,
+        ordered ALLOW < WARN < BLOCK. An individual policy cannot relax the
+        business-wide policy and is retained when that policy changes. Requires
+        `CLOCKING_SETTINGS_MANAGE`. Sending the same value repeatedly is safe.
+        On success the business emits the `PERMISSIONS` sync signal to its members.
       tags: [Settings]
       operationId: updateBusinessUserGeofencingPolicy
       security:
@@ -288,13 +306,14 @@ settings:
             minimum: 1
       requestBody:
         required: true
-        description: Desired geofencing policy for this business user
+        description: Desired geofencing policy and own block scope for this business user
         content:
           application/json:
             schema:
-              $ref: "../../components/settings/components.yml#/components/schemas/GeofencingPolicyRequestDTO"
+              $ref: "../../components/settings/components.yml#/components/schemas/GeofencingUserPolicyRequestDTO"
             example:
               policy: ALLOW
+              blockScope: INHERIT
       responses:
         "204":
           description: Business user's geofencing policy updated successfully
@@ -311,14 +330,14 @@ settings:
               schema:
                 $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Current user is not the owner of the business
+          description: Current user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
                 $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: >-
             Business or business user not found. A membership belonging to
@@ -345,8 +364,8 @@ settings:
         Returns the business-wide auto-clocking switch and the individual
         preference for every current business user, regardless of role. Missing
         business and user settings default to true. `effectiveEnabled` is the
-        business-wide switch AND the user's preference. Requires an OWNER
-        membership.
+        business-wide switch AND the user's preference. Requires
+        `CLOCKING_SETTINGS_MANAGE`.
       tags: [Settings]
       operationId: getBusinessAutoClockingSettings
       security:
@@ -397,7 +416,7 @@ settings:
                 $ref: "../../components/\
                   common/error-components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Current user is not the owner of the business
+          description: Current user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
@@ -405,7 +424,7 @@ settings:
                   common/error-components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -422,8 +441,8 @@ settings:
       summary: Update business auto-clocking setting
       description: >-
         Sets only the business-wide auto-clocking switch; individual user
-        preferences are unchanged. Requires an OWNER membership. Sending the
-        same value repeatedly is safe.
+        preferences are unchanged. Requires `CLOCKING_SETTINGS_MANAGE`. Sending
+        the same value repeatedly is safe.
       tags: [Settings]
       operationId: updateBusinessAutoClockingSetting
       security:
@@ -465,7 +484,7 @@ settings:
                 $ref: "../../components/\
                   common/error-components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Current user is not the owner of the business
+          description: Current user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
@@ -473,7 +492,7 @@ settings:
                   common/error-components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -492,8 +511,8 @@ settings:
       description: >-
         Sets only the preference for the specified business user. The business
         user must belong to the requested business. This preference is retained
-        when business-wide auto-clocking is disabled. Requires an OWNER
-        membership. Sending the same value repeatedly is safe.
+        when business-wide auto-clocking is disabled. Requires
+        `CLOCKING_SETTINGS_MANAGE`. Sending the same value repeatedly is safe.
       tags: [Settings]
       operationId: updateBusinessUserAutoClockingPreference
       security:
@@ -546,7 +565,7 @@ settings:
                 $ref: "../../components/\
                   common/error-components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Current user is not the owner of the business
+          description: Current user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
@@ -554,7 +573,7 @@ settings:
                   common/error-components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: >-
             Business or business user not found. A membership belonging to

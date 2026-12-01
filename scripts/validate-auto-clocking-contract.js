@@ -46,7 +46,7 @@ for (const [api, prefix] of [
     individual.value.patch,
   ]) {
     assert.deepEqual(operation.security, [{ bearerAuth: [] }]);
-    assert.match(operation.description, /Requires an OWNER membership/);
+    assert.match(operation.description, /Requires `CLOCKING_SETTINGS_MANAGE`/);
     assert.ok(operation.responses["403"]);
     assert.ok(operation.responses["404"]);
   }
@@ -107,13 +107,16 @@ for (const [api, prefix] of [
     userGeofencing.value.patch,
   ]) {
     assert.deepEqual(operation.security, [{ bearerAuth: [] }]);
-    assert.match(operation.description, /Requires an OWNER membership/);
+    assert.match(operation.description, /Requires `CLOCKING_SETTINGS_MANAGE`/);
     assert.match(operation.description, /clock-in and\s+clock-out/);
     for (const status of ["401", "403", "404"]) {
       assert.ok(operation.responses[status]);
     }
   }
-  for (const operation of [geofencing.value.patch, userGeofencing.value.patch]) {
+  for (const [operation, expectedScopes] of [
+    [geofencing.value.patch, ["CLOCK_IN", "CLOCK_OUT", "BOTH"]],
+    [userGeofencing.value.patch, ["CLOCK_IN", "CLOCK_OUT", "BOTH", "INHERIT"]],
+  ]) {
     assert.equal(operation.requestBody.required, true);
     assert.ok(operation.responses["400"]);
     assert.ok(operation.responses["204"]);
@@ -123,13 +126,19 @@ for (const [api, prefix] of [
       operation.requestBody.content["application/json"].schema.$ref,
     );
     assert.deepEqual(request.value.required, ["policy"]);
-    assert.deepEqual(Object.keys(request.value.properties), ["policy"]);
+    assert.deepEqual(Object.keys(request.value.properties), ["policy", "blockScope"]);
     assert.equal(request.value.additionalProperties, false);
     const policy = resolveRef(request.file, request.value.properties.policy.$ref);
     assert.equal(policy.value.type, "string");
     assert.deepEqual(policy.value.enum, policies);
+    const scope = resolveRef(request.file, request.value.properties.blockScope.$ref).value;
+    assert.equal(scope.type, "string");
+    assert.deepEqual(scope.enum, expectedScopes);
     assert.ok(policies.includes(
       operation.requestBody.content["application/json"].example.policy,
+    ));
+    assert.ok(expectedScopes.includes(
+      operation.requestBody.content["application/json"].example.blockScope,
     ));
   }
   const settings = resolveRef(
@@ -184,6 +193,7 @@ for (const [api, prefix] of [
     const ownPath = api === "main-api"
       ? `/api/v1/businesses/{businessId}/settings/${setting}/users/me`
       : `/api/v1/worker/businesses/{businessId}/settings/${setting}`;
+    const ownKeys = setting === "geofencing" ? [field, "effectiveBlockScope"] : [field];
     const own = resolveRef(root, spec.paths[ownPath].$ref);
     assert.deepEqual(Object.keys(own.value), ["get"]);
     const operation = own.value.get;
@@ -206,8 +216,8 @@ for (const [api, prefix] of [
     const ownSchema = resolveRef(own.file, content.schema.$ref);
     assert.equal(ownSchema.value.additionalProperties, false);
     assert.deepEqual(ownSchema.value.required, [field]);
-    assert.deepEqual(Object.keys(ownSchema.value.properties), [field]);
-    assert.deepEqual(Object.keys(content.example), [field]);
+    assert.deepEqual(Object.keys(ownSchema.value.properties), ownKeys);
+    assert.deepEqual(Object.keys(content.example), ownKeys);
     if (setting === "auto-clocking") {
       assert.equal(ownSchema.value.properties[field].type, "boolean");
       assert.equal(typeof content.example[field], "boolean");
@@ -249,7 +259,7 @@ for (const [api, prefix] of [
     }
     const content = operation.responses["200"].content["application/json"];
     assert.deepEqual(resolveRef(own.file, content.schema.$ref).value, ownSchemas[1]);
-    assert.deepEqual(Object.keys(content.example), ["effectivePolicy"]);
+    assert.deepEqual(Object.keys(content.example), ["effectivePolicy", "effectiveBlockScope"]);
     assert.ok(policies.includes(content.example.effectivePolicy));
   }
 }
