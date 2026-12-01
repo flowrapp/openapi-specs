@@ -7,17 +7,18 @@ Spec only. No repository tag is created by this change. `info.version` stays `0.
 ### Added
 
 - `GeofencingBlockScope` (`CLOCK_IN`, `CLOCK_OUT`, `BOTH`). Business default `BOTH` when none is stored, so every existing business keeps blocking both actions.
+- `GeofencingUserBlockScope` (`CLOCK_IN`, `CLOCK_OUT`, `BOTH`, `INHERIT`) for the business-user PATCH request (`GeofencingUserPolicyRequestDTO.blockScope`), so `INHERIT` clears the user's own value without sending `null` (which `openApiNullable=false` and `NON_ABSENT` cannot distinguish from an omitted field).
 - `blockScope` on `GeofencingSettingsDTO` (`getBusinessGeofencingSettings`): the business-wide scope.
-- `blockScope` (nullable: `null` means no own value, the business scope applies) and `effectiveBlockScope` on `GeofencingUserSettingDTO`, the business users list of the same GET.
+- `blockScope` (`oneOf` `GeofencingBlockScope` or `null`: `null` means no own value, the business scope applies) and `effectiveBlockScope` on `GeofencingUserSettingDTO`, the business users list of the same GET.
 - `effectiveBlockScope` on `CurrentUserGeofencingSettingsDTO` (`getCurrentUserGeofencingSettings`, `/settings/geofencing/users/me`): the own scope when set, otherwise the business scope.
 - Optional `blockScope` on the business PATCH body (`GeofencingPolicyRequestDTO`). Omitted keeps the stored value.
-- `GeofencingUserPolicyRequestDTO` for `updateBusinessUserGeofencingPolicy`: `policy` plus `blockScope`, which is nullable. Omitted keeps the own value, `null` removes it.
+- `GeofencingUserPolicyRequestDTO` for `updateBusinessUserGeofencingPolicy`: `policy` plus optional `blockScope` (`GeofencingUserBlockScope`). Omitted keeps the own value, `INHERIT` removes it.
 
 ### Changed
 
 - Under the effective policy `BLOCK`, the block scope decides which clock action is rejected with `403 1100`. An action outside the scope is evaluated as `WARN`: the clock is accepted, the check is stored, and an `OUTSIDE_GEOFENCE` review opens when the location is more than 25 m outside the zone or missing. This applies to manual clock-in and clock-out and to the device clock-out. `ALLOW` and `WARN` ignore the scope.
 - The effective scope is the user's own `blockScope` when set, otherwise the business `blockScope`. A user's own value overrides the business value.
-- Descriptions of the geofencing settings, clock-in, clock-out, device clock-out and `OUTSIDE_GEOFENCE` state the scope. No operation, path, required field or error code is added or removed.
+- Descriptions of the geofencing and auto-clocking settings aligned with the root permission table: `CLOCKING_SETTINGS_MANAGE` (`403` `1020`, `user lacks permission CLOCKING_SETTINGS_MANAGE in business`) instead of `OWNER`. Clock-in, clock-out, device clock-out and `OUTSIDE_GEOFENCE` descriptions state the scope. No operation, path, required field or error code is added or removed.
 - Geofencing policy and scope writes (business and business user) emit the existing `PERMISSIONS` sync signal to the business members, so clients refetch their effective policy and scope. No new topic.
 
 ### Deployment
@@ -31,7 +32,7 @@ Spec only. No repository tag is created by this change. `info.version` stays `0.
 
 ### Compatibility
 
-- `blockScope` and `effectiveBlockScope` are additive and not in `required` on responses. Request `blockScope` in the business PATCH is not nullable. The nullable request field exists only on the business-user PATCH, where `null` removes the own value.
+- `blockScope` and `effectiveBlockScope` are additive and not in `required` on responses. Request `blockScope` is non-nullable on both PATCH bodies (`GeofencingBlockScope` on business, `GeofencingUserBlockScope` with `INHERIT` on business user). Nullable response enum fields use `oneOf: [$ref, type: "null"]`.
 
 ## 0.0.131 (proposal, pending approval)
 

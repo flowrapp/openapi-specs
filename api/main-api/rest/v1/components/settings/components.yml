@@ -22,7 +22,9 @@ components:
           description: >-
             The more restrictive of the business-wide and current user's policies,
             ordered ALLOW < WARN < BLOCK. Missing settings default to ALLOW.
-            Applies to both clock-in and clock-out.
+            When effectivePolicy is BLOCK, effectiveBlockScope selects which
+            clock actions are blocked; ALLOW and WARN apply to both clock-in and
+            clock-out.
           $ref: "#/components/schemas/GeofencingPolicy"
         effectiveBlockScope:
           description: >-
@@ -127,6 +129,15 @@ components:
       enum: [CLOCK_IN, CLOCK_OUT, BOTH]
       example: BOTH
 
+    GeofencingUserBlockScope:
+      type: string
+      description: >-
+        Desired block scope for one business user: CLOCK_IN, CLOCK_OUT or BOTH
+        sets an own value; INHERIT removes the own value so the business
+        blockScope applies again.
+      enum: [CLOCK_IN, CLOCK_OUT, BOTH, INHERIT]
+      example: CLOCK_OUT
+
     GeofencingPolicyRequestDTO:
       type: object
       description: Desired business-wide geofencing policy and block scope.
@@ -148,12 +159,10 @@ components:
         policy:
           $ref: "#/components/schemas/GeofencingPolicy"
         blockScope:
-          type: [string, "null"]
           description: >-
             Desired own block scope of this user. Omitted keeps the stored value.
-            null removes the own value, so the business blockScope applies again.
-          enum: [CLOCK_IN, CLOCK_OUT, BOTH, null]
-          example: CLOCK_OUT
+            INHERIT removes the own value, so the business blockScope applies again.
+          $ref: "#/components/schemas/GeofencingUserBlockScope"
       required: [policy]
 
     GeofencingSettingsDTO:
@@ -204,16 +213,18 @@ components:
           description: >-
             The more restrictive of the business-wide and individual policies,
             ordered ALLOW < WARN < BLOCK. An individual policy cannot relax the
-            business-wide policy. Applies to both clock-in and clock-out.
+            business-wide policy. When effectivePolicy is BLOCK,
+            effectiveBlockScope selects which clock actions are blocked; ALLOW
+            and WARN apply to both clock-in and clock-out.
           $ref: "#/components/schemas/GeofencingPolicy"
         blockScope:
-          type: [string, "null"]
           description: >-
             This user's own block scope. null means no own value: the business
             blockScope applies. Additive and optional: absent when the server
             predates this field.
-          enum: [CLOCK_IN, CLOCK_OUT, BOTH, null]
-          example: null
+          oneOf:
+            - $ref: "#/components/schemas/GeofencingBlockScope"
+            - type: "null"
         effectiveBlockScope:
           description: >-
             Clock actions that BLOCK prevents for this user: the own blockScope

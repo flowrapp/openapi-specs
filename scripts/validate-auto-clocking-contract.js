@@ -46,7 +46,7 @@ for (const [api, prefix] of [
     individual.value.patch,
   ]) {
     assert.deepEqual(operation.security, [{ bearerAuth: [] }]);
-    assert.match(operation.description, /Requires an OWNER membership/);
+    assert.match(operation.description, /Requires `CLOCKING_SETTINGS_MANAGE`/);
     assert.ok(operation.responses["403"]);
     assert.ok(operation.responses["404"]);
   }
@@ -107,13 +107,16 @@ for (const [api, prefix] of [
     userGeofencing.value.patch,
   ]) {
     assert.deepEqual(operation.security, [{ bearerAuth: [] }]);
-    assert.match(operation.description, /Requires an OWNER membership/);
+    assert.match(operation.description, /Requires `CLOCKING_SETTINGS_MANAGE`/);
     assert.match(operation.description, /clock-in and\s+clock-out/);
     for (const status of ["401", "403", "404"]) {
       assert.ok(operation.responses[status]);
     }
   }
-  for (const operation of [geofencing.value.patch, userGeofencing.value.patch]) {
+  for (const [operation, expectedScopes] of [
+    [geofencing.value.patch, ["CLOCK_IN", "CLOCK_OUT", "BOTH"]],
+    [userGeofencing.value.patch, ["CLOCK_IN", "CLOCK_OUT", "BOTH", "INHERIT"]],
+  ]) {
     assert.equal(operation.requestBody.required, true);
     assert.ok(operation.responses["400"]);
     assert.ok(operation.responses["204"]);
@@ -128,11 +131,14 @@ for (const [api, prefix] of [
     const policy = resolveRef(request.file, request.value.properties.policy.$ref);
     assert.equal(policy.value.type, "string");
     assert.deepEqual(policy.value.enum, policies);
-    const blockScope = request.value.properties.blockScope;
-    const scope = blockScope.$ref ? resolveRef(request.file, blockScope.$ref).value : blockScope;
-    assert.deepEqual(scope.enum.filter((value) => value !== null), ["CLOCK_IN", "CLOCK_OUT", "BOTH"]);
+    const scope = resolveRef(request.file, request.value.properties.blockScope.$ref).value;
+    assert.equal(scope.type, "string");
+    assert.deepEqual(scope.enum, expectedScopes);
     assert.ok(policies.includes(
       operation.requestBody.content["application/json"].example.policy,
+    ));
+    assert.ok(expectedScopes.includes(
+      operation.requestBody.content["application/json"].example.blockScope,
     ));
   }
   const settings = resolveRef(

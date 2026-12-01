@@ -6,14 +6,15 @@ Spec only. Depends on Main API 0.0.132 (proposal). No repository tag is created 
 
 ### Added
 
-- `GeofencingBlockScope` (`CLOCK_IN`, `CLOCK_OUT`, `BOTH`), mirrored from Main.
-- `blockScope` on `ManagerGeofencingSettingsDTO` and `effectiveBlockScope` on `CurrentUserGeofencingSettingsDTO`, forwarded from Main. Per-user `blockScope` (nullable) and `effectiveBlockScope` on `ManagerGeofencingUserSettingDTO`.
-- `ManagerGeofencingUserPolicyRequestDTO` for `updateManagerBusinessUserGeofencingPolicy`: `policy` plus nullable `blockScope`. `null` removes the member's own value.
-- Optional `businessBlockScope`, `memberBlockScope` (nullable) and `effectiveBlockScope` on `MemberGeofencingRuleDTO` (`getBusinessMemberProfile`, `clockInRules.geofencing`). Not added to `required`. `memberBlockScope` null is «Como el negocio».
+- `GeofencingBlockScope` (`CLOCK_IN`, `CLOCK_OUT`, `BOTH`) and `GeofencingUserBlockScope` (`CLOCK_IN`, `CLOCK_OUT`, `BOTH`, `INHERIT`), mirrored from Main.
+- `blockScope` on `ManagerGeofencingSettingsDTO` and `effectiveBlockScope` on `CurrentUserGeofencingSettingsDTO`, forwarded from Main. Per-user `blockScope` (`oneOf` `GeofencingBlockScope` or `null`) and `effectiveBlockScope` on `ManagerGeofencingUserSettingDTO`.
+- `ManagerGeofencingUserPolicyRequestDTO` for `updateManagerBusinessUserGeofencingPolicy`: `policy` plus optional `blockScope` (`GeofencingUserBlockScope`). `INHERIT` removes the member's own value without sending `null`.
+- Optional `businessBlockScope`, `memberBlockScope` (`oneOf` `GeofencingBlockScope` or `null`) and `effectiveBlockScope` on `MemberGeofencingRuleDTO` (`getBusinessMemberProfile`, `clockInRules.geofencing`). Not added to `required`. `memberBlockScope` null is «Como el negocio», and `source` is `MEMBER` when `effectivePolicy` is `BLOCK` and `memberBlockScope` is set.
 
 ### Changed
 
 - `blockScope` on the manager business PATCH body (`ManagerGeofencingPolicyRequestDTO`). Omitted keeps the stored value.
+- Manager geofencing and auto-clocking settings descriptions aligned with `CLOCKING_SETTINGS_MANAGE`, and `PERMISSIONS` sync signal documented on `updateManagerBusinessUserGeofencingPolicy` and `streamBusinessEvents`.
 - Under effective policy `BLOCK`, the scope decides which clock action is rejected (`403 1100`); the other action is evaluated as `WARN`. Device clock-out description updated. The clock paths are pass-through; the request bodies do not change.
 
 ### Deployment

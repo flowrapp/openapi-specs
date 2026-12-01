@@ -9,11 +9,12 @@ realtime:
         and never contain business data. Owner-scoped signals reach subscribers holding the view permission
         of a signal topic (`WORKLOGS`→`WORKLOGS_VIEW`, `ATTENDANCE`→`ATTENDANCE_VIEW`, `SCHEDULE`→`SCHEDULE_VIEW`,
         `SHIFT_CHANGES`→`SHIFT_CHANGES_APPROVE`, `REPORTS`→`REPORTS_VIEW`). `PERMISSIONS` reaches every member
-        when an access role or its assignment changes, when the business plan changes, and when a
-        geofence zone is created, replaced (including `PUT .../geofence`) or deleted, or a member's
-        geofence-zone assignment changes: refetch the businesses (permissions, features, `location`,
-        `primaryLocation` and `clockingGeofenceZone`). Installed apps re-register clocking from
-        `location`. No new topic is added. The
+        when an access role or its assignment changes, when the business plan changes, when a
+        geofence zone is created, replaced (including `PUT .../geofence`) or deleted, when a member's
+        geofence-zone assignment changes, and when a geofencing policy or block scope changes (business or
+        member): refetch the businesses (permissions, features, `location`, `primaryLocation` and
+        `clockingGeofenceZone`) and the current user's effective geofencing policy and block scope.
+        Installed apps re-register clocking from `location`. No new topic is added. The
         first event is `ready` with a `SyncReadyEvent` payload
         (`{"businessId": 101}`); subsequent `sync` events use `SyncEvent` and tell the app which REST
         data to refresh. Clients MUST ignore unknown `SyncTopic` values.

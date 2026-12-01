@@ -522,8 +522,12 @@ components:
         member without a stored value reads as ALLOW. ALLOW is therefore «no rule of its own»: to go back
         to «Como el negocio», send `policy: ALLOW`. Choosing the business value itself (for example WARN
         while the business is WARN) also shows «Como el negocio» today, but stays WARN if the business
-        later relaxes, so the front sends ALLOW for «Como el negocio». The block scope uses null instead:
-        `memberBlockScope` null is «Como el negocio», and `effectiveBlockScope` limits which clock action BLOCK prevents.
+        later relaxes, so the front sends ALLOW for «Como el negocio». The block scope uses `INHERIT` on the
+        member PATCH to return to «Como el negocio» (`memberBlockScope: null`), and `effectiveBlockScope`
+        limits which clock action BLOCK prevents. `source` is `MEMBER` when the member's own policy or (under
+        `effectivePolicy == BLOCK`) own `memberBlockScope` changes what applies, including when `businessPolicy`
+        is `BLOCK`, `memberPolicy` is `ALLOW` (inherits `BLOCK`) and `memberBlockScope` is set. When
+        `effectivePolicy` is `ALLOW` or `WARN`, the block scope is inactive and `source` depends only on `policy`.
       properties:
         businessPolicy:
           $ref: "../settings/components.yml#/components/schemas/GeofencingPolicy"
@@ -547,13 +551,13 @@ components:
             optional: absent when the server predates this field.
           $ref: "../settings/components.yml#/components/schemas/GeofencingBlockScope"
         memberBlockScope:
-          type: [string, "null"]
           description: >-
             The member's own block scope. null is «Como el negocio» (no own value);
-            send `blockScope: null` on the member PATCH to return to it. Additive and
+            send `blockScope: INHERIT` on the member PATCH to return to it. Additive and
             optional: absent when the server predates this field.
-          enum: [CLOCK_IN, CLOCK_OUT, BOTH, null]
-          example: null
+          oneOf:
+            - $ref: "../settings/components.yml#/components/schemas/GeofencingBlockScope"
+            - type: "null"
         effectiveBlockScope:
           description: >-
             The scope that applies: memberBlockScope when set, otherwise

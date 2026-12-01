@@ -201,7 +201,7 @@ settings:
         clock-out outside the geofence. `blockScope` is the business-wide block scope
         (CLOCK_IN, CLOCK_OUT or BOTH, BOTH when none is stored). Each user's
         `effectiveBlockScope` is the user's own scope when set, otherwise this one.
-        Requires an OWNER membership. Pass-through to the Main API.
+        Requires `CLOCKING_SETTINGS_MANAGE`. Pass-through to the Main API.
       tags: [Manager]
       operationId: getManagerBusinessGeofencingSettings
       security:
@@ -253,14 +253,14 @@ settings:
               schema:
                 $ref: "../../components/common/components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Authenticated user is not an OWNER of the business
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
                 $ref: "../../components/common/components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -278,9 +278,9 @@ settings:
         `blockScope` is sent, the business-wide block scope. Omitted `blockScope` keeps
         the stored value. Individual policies and their own block scopes are retained.
         The effective policy is the more restrictive of the business-wide and individual
-        policies, ordered ALLOW < WARN < BLOCK. Requires an OWNER membership. Sending the
-        same value repeatedly is safe. Pass-through to the Main API, which emits the
-        `PERMISSIONS` sync signal to the business members.
+        policies, ordered ALLOW < WARN < BLOCK. Requires `CLOCKING_SETTINGS_MANAGE`.
+        Sending the same value repeatedly is safe. Pass-through to the Main API, which
+        emits the `PERMISSIONS` sync signal to the business members.
       tags: [Manager]
       operationId: updateManagerBusinessGeofencingPolicy
       security:
@@ -320,14 +320,14 @@ settings:
               schema:
                 $ref: "../../components/common/components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Authenticated user is not an OWNER of the business
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
                 $ref: "../../components/common/components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -343,13 +343,15 @@ settings:
       summary: Update a manager business user's geofencing policy
       description: >-
         Sets the policy and the own block scope of the specified business user, who
-        must belong to the requested business. `blockScope` null removes the own value,
-        so the business blockScope applies again; omitted keeps the stored value. The
-        effective policy for clock-in and clock-out is the more restrictive of the
-        business-wide and individual policies, ordered ALLOW < WARN < BLOCK. An
-        individual policy cannot relax the business-wide policy and is retained when
-        that policy changes. Requires an OWNER membership. Sending the same value
-        repeatedly is safe. Pass-through to the Main API.
+        must belong to the requested business. `blockScope: INHERIT` removes the own
+        value, so the business blockScope applies again; omitted keeps the stored
+        value. The effective policy for clock-in and clock-out is the more
+        restrictive of the business-wide and individual policies, ordered
+        ALLOW < WARN < BLOCK. An individual policy cannot relax the business-wide
+        policy and is retained when that policy changes. Requires
+        `CLOCKING_SETTINGS_MANAGE`. Sending the same value repeatedly is safe.
+        Pass-through to the Main API, which emits the `PERMISSIONS` sync signal to
+        the business members.
       tags: [Manager]
       operationId: updateManagerBusinessUserGeofencingPolicy
       security:
@@ -380,7 +382,7 @@ settings:
               $ref: "../../components/settings/components.yml#/components/schemas/ManagerGeofencingUserPolicyRequestDTO"
             example:
               policy: ALLOW
-              blockScope: null
+              blockScope: INHERIT
       responses:
         "204":
           description: Business user's geofencing policy updated successfully
@@ -397,14 +399,14 @@ settings:
               schema:
                 $ref: "../../components/common/components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Authenticated user is not an OWNER of the business
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
                 $ref: "../../components/common/components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: >-
             Business or business user not found. A membership belonging to
@@ -430,8 +432,8 @@ settings:
         Returns the business-wide auto-clocking switch and the individual
         preference for every current business user, regardless of role. Missing
         business and user settings default to true. `effectiveEnabled` is the
-        business-wide switch AND the user's preference. Requires an OWNER
-        membership. Pass-through to the Main API.
+        business-wide switch AND the user's preference. Requires
+        `CLOCKING_SETTINGS_MANAGE`. Pass-through to the Main API.
       tags: [Manager]
       operationId: getManagerBusinessAutoClockingSettings
       security:
@@ -482,7 +484,7 @@ settings:
                 $ref: "../../components/\
                   common/components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Authenticated user is not an OWNER of the business
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
@@ -490,7 +492,7 @@ settings:
                   common/components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -506,8 +508,8 @@ settings:
       summary: Update manager business auto-clocking setting
       description: >-
         Sets only the business-wide auto-clocking switch; individual user
-        preferences are unchanged. Requires an OWNER membership. Pass-through
-        to the Main API.
+        preferences are unchanged. Requires `CLOCKING_SETTINGS_MANAGE`.
+        Pass-through to the Main API.
       tags: [Manager]
       operationId: updateManagerBusinessAutoClockingSetting
       security:
@@ -549,7 +551,7 @@ settings:
                 $ref: "../../components/\
                   common/components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Authenticated user is not an OWNER of the business
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
@@ -557,7 +559,7 @@ settings:
                   common/components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: Business not found
           content:
@@ -575,8 +577,8 @@ settings:
       description: >-
         Sets only the preference for the specified business user. The business
         user must belong to the requested business. This preference is retained
-        when business-wide auto-clocking is disabled. Requires an OWNER
-        membership. Pass-through to the Main API.
+        when business-wide auto-clocking is disabled. Requires
+        `CLOCKING_SETTINGS_MANAGE`. Pass-through to the Main API.
       tags: [Manager]
       operationId: updateManagerBusinessUserAutoClockingPreference
       security:
@@ -629,7 +631,7 @@ settings:
                 $ref: "../../components/\
                   common/components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Authenticated user is not an OWNER of the business
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
           content:
             application/problem+json:
               schema:
@@ -637,7 +639,7 @@ settings:
                   common/components.yml#/components/schemas/ProblemDetail"
               example:
                 status: 403
-                detail: "1020 - user is not the owner of business"
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
         "404":
           description: >-
             Business or business user not found. A membership belonging to
