@@ -1,0 +1,40 @@
+api/bff-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-25
+api/bff-api/rest/v1/components/members/components.yml
+  h_a041df4244d543 525-526,544-562
+api/bff-api/rest/v1/components/settings/components.yml
+  h_a041df4244d543 27-33,112-113,118-127,130,135-154,159,164-166,207-221
+api/bff-api/rest/v1/services/members/members-operations.yml
+  h_a041df4244d543 405-406,520-522,614
+api/bff-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 13-14,41,143-144,167,201-204,227,235-236,277-283,299,306,345-352,376,380,383
+api/bff-api/rest/v1/services/worker/device-worklog-operations.yml
+  h_a041df4244d543 10-13
+api/main-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-35
+api/main-api/rest/v1/components/attendance/components.yml
+  h_a041df4244d543 227
+api/main-api/rest/v1/components/settings/components.yml
+  h_a041df4244d543 27-33,114-115,120-129,132,137-156,161,166-168,209-223
+api/main-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 66-69,94,129-132,155,163-164,206-213,229,236,276-285,309,313,316
+api/main-api/rest/v1/services/worklogs/device-worklog-operations.yml
+  h_a041df4244d543 10-12
+api/main-api/rest/v1/services/worklogs/worklogs-operations.yml
+  h_a041df4244d543 16-17,98-101
+docs/realtime-sync.md
+  h_a041df4244d543 73
+scripts/validate-auto-clocking-contract.js
+  h_a041df4244d543 126,131-133,190,213-214,256
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4532d65d60d96666818425e9c629dac4fb70273f",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
