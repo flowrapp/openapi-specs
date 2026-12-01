@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.0.132 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Block scope for geofencing (FLO-66): a BLOCK policy can apply only to clock-in, only to clock-out, or to both. Coordinate with BFF API 0.0.127 (proposal).
+
+### Added
+
+- `GeofencingBlockScope` (`CLOCK_IN`, `CLOCK_OUT`, `BOTH`). Business default `BOTH` when none is stored, so every existing business keeps blocking both actions.
+- `blockScope` on `GeofencingSettingsDTO` (`getBusinessGeofencingSettings`): the business-wide scope.
+- `blockScope` (nullable: `null` means no own value, the business scope applies) and `effectiveBlockScope` on `GeofencingUserSettingDTO`, the business users list of the same GET.
+- `effectiveBlockScope` on `CurrentUserGeofencingSettingsDTO` (`getCurrentUserGeofencingSettings`, `/settings/geofencing/users/me`): the own scope when set, otherwise the business scope.
+- Optional `blockScope` on the business PATCH body (`GeofencingPolicyRequestDTO`). Omitted keeps the stored value.
+- `GeofencingUserPolicyRequestDTO` for `updateBusinessUserGeofencingPolicy`: `policy` plus `blockScope`, which is nullable. Omitted keeps the own value, `null` removes it.
+
+### Changed
+
+- Under the effective policy `BLOCK`, the block scope decides which clock action is rejected with `403 1100`. An action outside the scope is evaluated as `WARN`: the clock is accepted, the check is stored, and an `OUTSIDE_GEOFENCE` review opens when the location is more than 25 m outside the zone or missing. This applies to manual clock-in and clock-out and to the device clock-out. `ALLOW` and `WARN` ignore the scope.
+- The effective scope is the user's own `blockScope` when set, otherwise the business `blockScope`. A user's own value overrides the business value.
+- Descriptions of the geofencing settings, clock-in, clock-out, device clock-out and `OUTSIDE_GEOFENCE` state the scope. No operation, path, required field or error code is added or removed.
+- Geofencing policy and scope writes (business and business user) emit the existing `PERMISSIONS` sync signal to the business members, so clients refetch their effective policy and scope. No new topic.
+
+### Deployment
+
+- Order: this contract, then Main with the scope evaluation and the `PERMISSIONS` signal, then the BFF, then the app. No tag in this change.
+- Clients that do not send `blockScope` keep working: the stored value and the default `BOTH` keep the current behavior for businesses with `BLOCK`.
+
+### Rollback
+
+- Ignoring the scope in Main returns every `BLOCK` to blocking both actions. The stored values stay unused. The fields stay in the spec, they are additive.
+
+### Compatibility
+
+- `blockScope` and `effectiveBlockScope` are additive and not in `required` on responses. Request `blockScope` in the business PATCH is not nullable. The nullable request field exists only on the business-user PATCH, where `null` removes the own value.
+
 ## 0.0.131 (proposal, pending approval)
 
 Spec only. No repository tag is created by this change. Coordinate with BFF API 0.0.126 (proposal). `info.version` stays `0.0.122`, the same as the other unpublished proposals. Several geofence zones per business (FLO-5). Main implementation pending approval of this contract.

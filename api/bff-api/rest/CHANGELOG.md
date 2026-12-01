@@ -1,6 +1,28 @@
 # Changelog
 
-## 0.0.126 (proposal, pending approval)
+## 0.0.127 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.132 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Block scope for geofencing (FLO-66).
+
+### Added
+
+- `GeofencingBlockScope` (`CLOCK_IN`, `CLOCK_OUT`, `BOTH`), mirrored from Main.
+- `blockScope` on `ManagerGeofencingSettingsDTO` and `effectiveBlockScope` on `CurrentUserGeofencingSettingsDTO`, forwarded from Main. Per-user `blockScope` (nullable) and `effectiveBlockScope` on `ManagerGeofencingUserSettingDTO`.
+- `ManagerGeofencingUserPolicyRequestDTO` for `updateManagerBusinessUserGeofencingPolicy`: `policy` plus nullable `blockScope`. `null` removes the member's own value.
+- Optional `businessBlockScope`, `memberBlockScope` (nullable) and `effectiveBlockScope` on `MemberGeofencingRuleDTO` (`getBusinessMemberProfile`, `clockInRules.geofencing`). Not added to `required`. `memberBlockScope` null is «Como el negocio».
+
+### Changed
+
+- `blockScope` on the manager business PATCH body (`ManagerGeofencingPolicyRequestDTO`). Omitted keeps the stored value.
+- Under effective policy `BLOCK`, the scope decides which clock action is rejected (`403 1100`); the other action is evaluated as `WARN`. Device clock-out description updated. The clock paths are pass-through; the request bodies do not change.
+
+### Deployment
+
+- Main API 0.0.132 before this BFF. Clients that do not send `blockScope` keep working.
+
+### Rollback
+
+- Ignoring the scope in Main returns every `BLOCK` to blocking both actions. The BFF fields are additive and can stay.
 
 Spec only. Depends on Main API 0.0.131 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Several geofence zones per business (FLO-5).
 

@@ -522,7 +522,8 @@ components:
         member without a stored value reads as ALLOW. ALLOW is therefore «no rule of its own»: to go back
         to «Como el negocio», send `policy: ALLOW`. Choosing the business value itself (for example WARN
         while the business is WARN) also shows «Como el negocio» today, but stays WARN if the business
-        later relaxes, so the front sends ALLOW for «Como el negocio».
+        later relaxes, so the front sends ALLOW for «Como el negocio». The block scope uses null instead:
+        `memberBlockScope` null is «Como el negocio», and `effectiveBlockScope` limits which clock action BLOCK prevents.
       properties:
         businessPolicy:
           $ref: "../settings/components.yml#/components/schemas/GeofencingPolicy"
@@ -540,6 +541,25 @@ components:
           items:
             $ref: "../settings/components.yml#/components/schemas/GeofencingPolicy"
           example: [WARN, BLOCK]
+        businessBlockScope:
+          description: >-
+            Business-wide block scope (CLOCK_IN, CLOCK_OUT or BOTH). Additive and
+            optional: absent when the server predates this field.
+          $ref: "../settings/components.yml#/components/schemas/GeofencingBlockScope"
+        memberBlockScope:
+          type: [string, "null"]
+          description: >-
+            The member's own block scope. null is «Como el negocio» (no own value);
+            send `blockScope: null` on the member PATCH to return to it. Additive and
+            optional: absent when the server predates this field.
+          enum: [CLOCK_IN, CLOCK_OUT, BOTH, null]
+          example: null
+        effectiveBlockScope:
+          description: >-
+            The scope that applies: memberBlockScope when set, otherwise
+            businessBlockScope. Applies only when effectivePolicy is BLOCK. Additive
+            and optional: absent when the server predates this field.
+          $ref: "../settings/components.yml#/components/schemas/GeofencingBlockScope"
         radiusMeters:
           type: number
           format: double

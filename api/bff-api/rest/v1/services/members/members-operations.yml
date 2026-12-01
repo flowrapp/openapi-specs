@@ -402,7 +402,8 @@ members:
              (`unmatchedAttendances`), with their lifecycle, clock-in, entry deviation and chips (same rules
              as the Attendance Day rows);
            - `getBusinessGeofencingSettings` (`GET /api/v1/businesses/{businessId}/settings/geofencing`): the
-             business policy and this person's `policy` and `effectivePolicy`;
+             business policy and block scope and this person's `policy`, `effectivePolicy`, `blockScope` and
+             `effectiveBlockScope`;
            - `getBusinessAutoClockingSettings` (`GET /api/v1/businesses/{businessId}/settings/auto-clocking`):
              the business switch and this person's `enabled` and `effectiveEnabled`;
            - `getBusinessUserGeofenceZone`
@@ -516,6 +517,9 @@ members:
                         effectivePolicy: BLOCK
                         source: MEMBER
                         selectablePolicies: [WARN, BLOCK]
+                        businessBlockScope: BOTH
+                        memberBlockScope: CLOCK_OUT
+                        effectiveBlockScope: CLOCK_OUT
                         radiusMeters: 40
                         geofenceZone: {id: 18, name: Terraza, primary: false}
                       autoClocking:
@@ -607,7 +611,7 @@ members:
                         entryDeviationSeconds: null
                         chips: []
                     clockInRules:
-                      geofencing: {businessPolicy: WARN, memberPolicy: ALLOW, effectivePolicy: WARN, source: BUSINESS, selectablePolicies: [WARN, BLOCK], radiusMeters: 50, geofenceZone: {id: 9, name: Principal, primary: true}}
+                      geofencing: {businessPolicy: WARN, memberPolicy: ALLOW, effectivePolicy: WARN, source: BUSINESS, selectablePolicies: [WARN, BLOCK], businessBlockScope: BOTH, memberBlockScope: null, effectiveBlockScope: BOTH, radiusMeters: 50, geofenceZone: {id: 9, name: Principal, primary: true}}
                       autoClocking: {businessEnabled: true, memberEnabled: true, effectiveEnabled: true, source: BUSINESS}
                       customRuleCount: 0
                       followsBusiness: true

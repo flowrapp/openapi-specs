@@ -13,7 +13,8 @@ worklogs:
         or the primary when none is assigned. It is not `getUserBusinesses.location` when that
         value is the primary only because the caller has `BUSINESS_EDIT`. BLOCK rejects a clock-in
         outside that zone or without a location with 403 1100 and stores no check, because no
-        worklog is created. WARN lets it through and, when the location is more than 25 m outside
+        worklog is created, when the effective block scope is CLOCK_IN or BOTH. With CLOCK_OUT the
+        clock-in is evaluated as WARN. WARN lets it through and, when the location is more than 25 m outside
         that zone or missing, opens an OUTSIDE_GEOFENCE attendance incident on the new worklog,
         which therefore starts in PENDING_REVIEW, unless its match is NOT_APPLICABLE (no published
         planning that day): then the check is only recorded. ALLOW never opens that incident.
@@ -94,9 +95,10 @@ worklogs:
         open attendance incident remains. Without ATTENDANCE, an ordinary manual close stays
         CONFIRMED when the open worklog was already confirmed; an existing review state is
         preserved. Report totals are recalculated asynchronously after the close.
-        Geofencing policy: as in clock-in, against the caller's effective geofence zone. BLOCK
-        rejects a clock-out outside that zone or without a location with 403 1100 and stores no
-        check for the rejected attempt; the worklog stays open. WARN lets it through and records
+        Geofencing policy: as in clock-in, against the caller's effective geofence zone. BLOCK,
+        when the effective block scope is CLOCK_OUT or BOTH, rejects a clock-out outside that zone
+        or without a location with 403 1100 and stores no check for the rejected attempt; the
+        worklog stays open. With CLOCK_IN the clock-out is evaluated as WARN. WARN lets it through and records
         the check. ALLOW with a device location records the check and does not open an incident;
         ALLOW without a location stores nothing. BLOCK inside the zone, with a location, records
         the check. The 25 m margin applies only to WARN. When ATTENDANCE is available,

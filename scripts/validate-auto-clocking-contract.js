@@ -123,11 +123,14 @@ for (const [api, prefix] of [
       operation.requestBody.content["application/json"].schema.$ref,
     );
     assert.deepEqual(request.value.required, ["policy"]);
-    assert.deepEqual(Object.keys(request.value.properties), ["policy"]);
+    assert.deepEqual(Object.keys(request.value.properties), ["policy", "blockScope"]);
     assert.equal(request.value.additionalProperties, false);
     const policy = resolveRef(request.file, request.value.properties.policy.$ref);
     assert.equal(policy.value.type, "string");
     assert.deepEqual(policy.value.enum, policies);
+    const blockScope = request.value.properties.blockScope;
+    const scope = blockScope.$ref ? resolveRef(request.file, blockScope.$ref).value : blockScope;
+    assert.deepEqual(scope.enum.filter((value) => value !== null), ["CLOCK_IN", "CLOCK_OUT", "BOTH"]);
     assert.ok(policies.includes(
       operation.requestBody.content["application/json"].example.policy,
     ));
@@ -184,6 +187,7 @@ for (const [api, prefix] of [
     const ownPath = api === "main-api"
       ? `/api/v1/businesses/{businessId}/settings/${setting}/users/me`
       : `/api/v1/worker/businesses/{businessId}/settings/${setting}`;
+    const ownKeys = setting === "geofencing" ? [field, "effectiveBlockScope"] : [field];
     const own = resolveRef(root, spec.paths[ownPath].$ref);
     assert.deepEqual(Object.keys(own.value), ["get"]);
     const operation = own.value.get;
@@ -206,8 +210,8 @@ for (const [api, prefix] of [
     const ownSchema = resolveRef(own.file, content.schema.$ref);
     assert.equal(ownSchema.value.additionalProperties, false);
     assert.deepEqual(ownSchema.value.required, [field]);
-    assert.deepEqual(Object.keys(ownSchema.value.properties), [field]);
-    assert.deepEqual(Object.keys(content.example), [field]);
+    assert.deepEqual(Object.keys(ownSchema.value.properties), ownKeys);
+    assert.deepEqual(Object.keys(content.example), ownKeys);
     if (setting === "auto-clocking") {
       assert.equal(ownSchema.value.properties[field].type, "boolean");
       assert.equal(typeof content.example[field], "boolean");
@@ -249,7 +253,7 @@ for (const [api, prefix] of [
     }
     const content = operation.responses["200"].content["application/json"];
     assert.deepEqual(resolveRef(own.file, content.schema.$ref).value, ownSchemas[1]);
-    assert.deepEqual(Object.keys(content.example), ["effectivePolicy"]);
+    assert.deepEqual(Object.keys(content.example), ["effectivePolicy", "effectiveBlockScope"]);
     assert.ok(policies.includes(content.example.effectivePolicy));
   }
 }
