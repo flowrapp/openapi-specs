@@ -1,0 +1,32 @@
+api/bff-api/rest/CHANGELOG.md
+  h_a041df4244d543 9-12,17
+api/bff-api/rest/v1/components/members/components.yml
+  h_a041df4244d543 525-530,556,558-560
+api/bff-api/rest/v1/components/settings/components.yml
+  h_a041df4244d543 25-27,130-138,162-163,214-216,223-225
+api/bff-api/rest/v1/services/realtime/realtime-operations.yml
+  h_a041df4244d543 12-17
+api/bff-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 204,256,263,281-283,323,330,346-354,385,402,409,435-436,487,495,511-512,554,562,580-581,634,642
+api/main-api/rest/CHANGELOG.md
+  h_a041df4244d543 10,12,15,21,35
+api/main-api/rest/v1/components/settings/components.yml
+  h_a041df4244d543 25-27,132-140,164-165,216-218,225-227
+api/main-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 132,184,191,211,253,260,277-285,316,333,340,367-368,419,427,444-445,487,495,514-515,568,576
+docs/realtime-sync.md
+  h_a041df4244d543 75
+scripts/validate-auto-clocking-contract.js
+  h_a041df4244d543 49,110,116-119,134-136,140-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1414f81dbb2e8eac4a9d21449181cf4fc0357a66",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
