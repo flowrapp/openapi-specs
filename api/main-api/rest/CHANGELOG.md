@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.0.133 (proposal, pending approval)
+## 0.0.134 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Push-notification preferences per user and business (FLO-72). Coordinate with BFF API 0.0.130 (proposal).
+
+### Added
+
+- `getCurrentUserNotificationPreferences` and `updateCurrentUserNotificationPreferences` (`GET`/`PUT /api/v1/businesses/{businessId}/notification-preferences/users/me`). The preferences are personal: one row of truth per `(user, business, notification type)`; when none is stored, the default of the type applies. Requires an active membership (OWNER or EMPLOYEE) and no additional permission, because a member edits only their own preferences — no `CLOCKING_SETTINGS_MANAGE`, no business-wide setting, no per-other-user values.
+- `WorkerNotificationPreferencesDTO` (worker toggles, both default `true`): `shiftReminders` (push 10 minutes before shift start and end) and `geofenceAlerts` (auto-clocking push and local geofence notices). The other worker notifications (published schedule, shift changes, exchange and correction requests, «Recuerda fichar», live clock) are fixed on and have no toggle.
+- `ManagerNotificationPreferencesDTO` (owner/manager toggles): `workerClockIn` and `workerClockOut` default `false`, `attendanceIncidents`, `longOpenShifts`, `shiftChangeRequests`, `planningAlerts` and `teamInvitations` default `true`. Clock pushes never reach the user who clocked.
+- `WorkerNotificationPreferencesUpdateRequestDTO` and `ManagerNotificationPreferencesUpdateRequestDTO`. The PUT body carries worker keys, manager keys, or both (anyOf); a member may only change the keys their role uses and the server rejects keys outside that scope. All-or-nothing per role set: every key that appears must come with a value, because with defaults-in-domain a partial body is indistinguishable from the default state.
+- Errors as in the existing current-user settings reads: `403` `1015` when not a member, `404` `1006` when the business does not exist. No new functional code.
+- Changing the preferences emits no realtime signal: the toggles matter when the device is open, and the read happens on settings entry, not continuously.
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Attendance tolerances per direction (FLO-71). Coordinate with BFF API 0.0.128 (proposal).
 

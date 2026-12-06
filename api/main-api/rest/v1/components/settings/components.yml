@@ -233,3 +233,148 @@ components:
             server predates this field.
           $ref: "#/components/schemas/GeofencingBlockScope"
       required: [businessUserId, name, role, policy, effectivePolicy, avatarUrl]
+
+    WorkerNotificationPreferencesDTO:
+      type: object
+      description: >
+        Push-notification preferences of the authenticated user in one
+        business, worker side. Fields of the user, not of the business: two
+        members of the same business can have different values, and the same
+        user can have different values in different businesses. Only these two
+        keys are toggleable; the other worker notifications (published
+        schedule, shift changes, exchange and correction requests, the
+        «Recuerda fichar» nudge and the live clock / Live Activity) are always
+        on and are not part of this object.
+      additionalProperties: false
+      properties:
+        shiftReminders:
+          type: boolean
+          description: >
+            Push 10 minutes before the start and before the end of each
+            planned shift. Default true when no preference is stored.
+          example: true
+        geofenceAlerts:
+          type: boolean
+          description: >
+            Zone and auto-clocking alerts: the auto-clocking push when the
+            device enters or leaves the effective geofence zone and the local
+            in-app geofence notices. Default true when no preference is
+            stored.
+          example: true
+      required: [shiftReminders, geofenceAlerts]
+
+    WorkerNotificationPreferencesUpdateRequestDTO:
+      type: object
+      description: >
+        Replacement of the worker push-notification preferences. Both fields
+        are mandatory: without stored rows the server applies the defaults, so
+        a partial body cannot be told apart from a default and per-field
+        semantics would be ambiguous.
+      additionalProperties: false
+      properties:
+        shiftReminders:
+          type: boolean
+          description: Push 10 minutes before shift start and end.
+          example: false
+        geofenceAlerts:
+          type: boolean
+          description: Zone and auto-clocking alerts.
+          example: true
+      required: [shiftReminders, geofenceAlerts]
+
+    ManagerNotificationPreferencesDTO:
+      type: object
+      description: >
+        Push-notification preferences of the authenticated owner/manager in
+        one business, management side. Fields of the user, not of the
+        business: every member edits their own values, without
+        `CLOCKING_SETTINGS_MANAGE`; the defaults apply when no preference is
+        stored.
+      additionalProperties: false
+      properties:
+        workerClockIn:
+          type: boolean
+          description: >
+            Real-time push for every worker clock-in the caller may see
+            (permission `WORKLOGS_VIEW`). The user who clocks in never
+            receives it. Default false.
+          example: false
+        workerClockOut:
+          type: boolean
+          description: >
+            Real-time push for every worker clock-out the caller may see
+            (permission `WORKLOGS_VIEW`). The user who clocks out never
+            receives it. Default false.
+          example: false
+        attendanceIncidents:
+          type: boolean
+          description: >
+            Push for attendance incidents and no-shows (deviations, absences,
+            no-shows), permission `ATTENDANCE_MANAGE`. Default true.
+          example: true
+        longOpenShifts:
+          type: boolean
+          description: >
+            Push for shifts left open too long, permission `WORKLOGS_VIEW` or
+            `ATTENDANCE_MANAGE`. Default true.
+          example: true
+        shiftChangeRequests:
+          type: boolean
+          description: >
+            Push for shift change and correction requests awaiting a reviewer,
+            permission `SHIFT_CHANGES_APPROVE`. Default true.
+          example: true
+        planningAlerts:
+          type: boolean
+          description: >
+            Push for planning alerts: a draft schedule generated and a
+            schedule still unpublished, permission `SCHEDULE_MANAGE`. Default
+            true.
+          example: true
+        teamInvitations:
+          type: boolean
+          description: >
+            Push when team invitations are accepted or declined, for members
+            with team management. Default true.
+          example: true
+      required: [workerClockIn, workerClockOut, attendanceIncidents,
+        longOpenShifts, shiftChangeRequests, planningAlerts, teamInvitations]
+
+    ManagerNotificationPreferencesUpdateRequestDTO:
+      type: object
+      description: >
+        Replacement of the owner/manager push-notification preferences. All
+        seven fields are mandatory: without stored rows the server applies the
+        defaults, so a partial body cannot be told apart from a default.
+      additionalProperties: false
+      properties:
+        workerClockIn:
+          type: boolean
+          description: Real-time push for worker clock-ins. Default false.
+          example: true
+        workerClockOut:
+          type: boolean
+          description: Real-time push for worker clock-outs. Default false.
+          example: false
+        attendanceIncidents:
+          type: boolean
+          description: Attendance incidents and no-shows. Default true.
+          example: true
+        longOpenShifts:
+          type: boolean
+          description: Shifts left open too long. Default true.
+          example: true
+        shiftChangeRequests:
+          type: boolean
+          description: Shift change and correction requests. Default true.
+          example: true
+        planningAlerts:
+          type: boolean
+          description: Planning alerts (draft generated, schedule unpublished). Default true.
+          example: true
+        teamInvitations:
+          type: boolean
+          description: Team invitation accepted or declined. Default true.
+          example: true
+      required: [workerClockIn, workerClockOut, attendanceIncidents,
+        longOpenShifts, shiftChangeRequests, planningAlerts, teamInvitations]

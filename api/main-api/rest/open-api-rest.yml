@@ -205,6 +205,8 @@ paths:
     $ref: "v1/services/settings/settings-operations.yml#/settings/business-user-geofencing"
   "/api/v1/businesses/{businessId}/settings/geofencing/users/me":
     $ref: "v1/services/settings/settings-operations.yml#/settings/current-user-geofencing"
+  "/api/v1/businesses/{businessId}/notification-preferences/users/me":
+    $ref: "v1/services/settings/settings-operations.yml#/settings/current-user-notification-preferences"
   "/api/v1/businesses/{businessId}/users":
     $ref: "v1/services/business/businesses-operations.yml#/businesses/get-bu\
       siness-users"
