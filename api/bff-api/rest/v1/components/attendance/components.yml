@@ -1984,10 +1984,61 @@ components:
           type: string
           format: date-time
           example: "2026-10-30T09:18:00+01:00"
+        clockInOrigin:
+          description: >
+            Origin of the clock-in (Main API `WorklogOriginDTO.clockInOrigin`,
+            forwarded). UNKNOWN is migrated historical data only. Independent
+            per clock end: never inferred from the location or from the other
+            end. Additive and optional: absent when the server predates this
+            field.
+          oneOf:
+            - type: string
+              enum: [MANUAL, GEOFENCE, QR, AUTOMATIC, ADMIN, UNKNOWN]
+            - type: "null"
+          example: GEOFENCE
         clockOut:
           type: [string, "null"]
           format: date-time
           description: Null while open. With an open AUTOMATIC_CLOSE it is only a placeholder (`provisionalClockOut`)
+          example: null
+        clockOutOrigin:
+          description: >
+            Origin of the clock-out (Main API `WorklogOriginDTO.clockOutOrigin`,
+            forwarded). Null without a clock-out; UNKNOWN is migrated
+            historical data only. Independent per clock end: never inferred
+            from the location or from the other end. Additive and optional:
+            absent when the server predates this field.
+          oneOf:
+            - type: string
+              enum: [MANUAL, GEOFENCE, QR, AUTOMATIC, ADMIN, UNKNOWN]
+            - type: "null"
+          example: null
+        clockInGeofenceOutcome:
+          description: >
+            Stored geofence-check outcome of the clock-in: the app labels
+            INSIDE as «Dentro del área» and OUTSIDE as «Fuera del área»
+            (highlighted). Null means no check was stored for this action
+            (rejected BLOCK, ALLOW without location, pre-geofence historical
+            worklog) and shows «Ubicación no disponible» while the origin
+            stays visible; NO_LOCATION is a stored check for a clock without
+            device location and shows the same label. Never inferred from the
+            origin or from the other end, and not recomputed by later
+            corrections. Additive and optional: absent when the server
+            predates this field.
+          oneOf:
+            - $ref: "#/components/schemas/ClockGeofenceOutcomeDTO"
+            - type: "null"
+          example: "INSIDE"
+        clockOutGeofenceOutcome:
+          description: >
+            Stored geofence-check outcome of the clock-out. Null when no check
+            was stored for this action or the worklog is still open. Same
+            display rules, non-inference and no-recompute guarantees as
+            `clockInGeofenceOutcome`. Additive and optional: absent when the
+            server predates this field.
+          oneOf:
+            - $ref: "#/components/schemas/ClockGeofenceOutcomeDTO"
+            - type: "null"
           example: null
         provisionalClockOut:
           type: boolean
@@ -2572,3 +2623,19 @@ components:
             - $ref: "#/components/schemas/AttendanceClockInNoticeBlockerDTO"
             - type: "null"
       required: [lastNotice, blocker]
+
+    ClockGeofenceOutcomeDTO:
+      type: string
+      description: >
+        Stored outcome of the geofence check of one clock action, exposed per
+        clock end instead of only inside its OUTSIDE_GEOFENCE incident
+        (FLO-73). INSIDE and OUTSIDE refer to the member's effective zone at
+        check time; NO_LOCATION is a stored check for a clock without device
+        location. An absent field or null means no check was stored for that
+        action (a rejected BLOCK action, an ALLOW clock without location, or a
+        pre-geofence historical worklog): it is not the same state as
+        NO_LOCATION. Clients treat both as «no location available» and must
+        never infer the outcome from the origin, the other end or null. New
+        values may be added; clients must tolerate unknown values.
+      enum: [INSIDE, OUTSIDE, NO_LOCATION]
+      example: INSIDE

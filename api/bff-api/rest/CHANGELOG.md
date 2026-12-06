@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.0.130 (proposal, pending approval)
+## 0.0.131 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.135 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Origin and geofence location per clock end on the attendance detail (FLO-73).
+
+### Added
+
+- Optional `clockInOrigin` and `clockOutOrigin` (`WorklogOriginDTO` or `null`) on `AttendanceClockInDTO` (`getAttendanceShiftDetail`, `getAttendanceBadge` and every shape embedding it), forwarded unchanged from Main `WorkLogResponseDTO`: how each clock end was recorded. `UNKNOWN` is migrated historical data only and is never presented as manual; `clockOutOrigin` is null without a clock-out.
+- Optional `clockInGeofenceOutcome` and `clockOutGeofenceOutcome` (`ClockGeofenceOutcome`: `INSIDE`, `OUTSIDE` or `NO_LOCATION`, or `null`) on `AttendanceClockInDTO`, forwarding the stored geofence-check outcome per end from Main `ShiftAttendance.worklogs`, projected per worklog in batch (no N+1). The app labels INSIDE «Dentro del área» and OUTSIDE «Fuera del área» (highlighted amber); null and NO_LOCATION both show «Ubicación no disponible» while the origin stays visible — they are different stored states (no check saved, or a saved check without device location), and the contract forbids inferring the outcome from the origin, the other end or null. A later correction never recomputes the stored check. Not added to `required`, so clients generated from earlier versions keep working.
+- `ClockGeofenceOutcome` root schema.
 
 Spec only. Depends on Main API 0.0.134 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Push-notification preferences per user and business, owner/manager side (FLO-72).
 
