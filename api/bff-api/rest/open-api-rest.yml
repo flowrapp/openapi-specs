@@ -85,7 +85,7 @@ servers:
 
 tags:
   - name: System
-    description: System utility endpoints for health checks.
+    description: System utility endpoints for health checks and app version guidance.
   - name: Webhooks
     description: >-
       Public callbacks. The BFF forwards the raw body and signature headers to
@@ -148,6 +148,8 @@ paths:
   # ── System ──────────────────────────────────────────────────────────────
   "/api/v1/ping":
     $ref: "v1/services/system/system-operations.yml#/system/ping"
+  "/api/v1/app-version":
+    $ref: "v1/services/system/app-version-operations.yml#/appVersion/app-version"
   "/api/v1/webhooks/clerk":
     $ref: "v1/services/webhooks/clerk-webhook-operations.yml#/webhooks/clerk"
 

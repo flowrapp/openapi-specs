@@ -1,0 +1,39 @@
+components:
+  schemas:
+    AppVersionDTO:
+      type: object
+      description: >
+        Published version guidance per platform for the mobile app update
+        notice (FLO-70). The BFF owns these values; they change when a version
+        is actually published, not when the store makes it visible. The client
+        compares its installed version against them.
+      properties:
+        ios:
+          $ref: '#/components/schemas/PlatformAppVersionDTO'
+        android:
+          $ref: '#/components/schemas/PlatformAppVersionDTO'
+      required: [ios, android]
+
+    PlatformAppVersionDTO:
+      type: object
+      description: >
+        Versions for one platform. Each field is null when the platform has no
+        configured value yet: the client must treat both nulls as "no notice
+        and no block", the same as a failed request.
+      properties:
+        latest:
+          type: [string, 'null']
+          description: >
+            Latest published version as semver. A new minor or major against
+            the installed version triggers the dismissible update notice; a
+            patch never does. Null when no version is published for the
+            platform yet.
+          example: "2.4.0"
+        min:
+          type: [string, 'null']
+          description: >
+            Minimum supported version as semver. An installed version lower
+            than `min` is blocked (any delta, not only minor/major); equal or
+            higher is allowed. Null when the platform has no minimum yet.
+          example: "2.2.0"
+      required: [latest, min]

@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.0.127 (proposal, pending approval)
+## 0.0.128 (proposal, pending approval)
+
+Spec only. No dependency on a Main API proposal. No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Public app-version endpoint (FLO-70).
+
+### Added
+
+- `getAppVersion` (`GET /api/v1/app-version`), public and unauthenticated (`security: []`, like `ping`), tag `System`. Returns `AppVersionDTO` with `ios` and `android` (`PlatformAppVersionDTO`), each carrying `latest` and `min` as nullable semver strings.
+- The values are the versions actually published (the BFF owns them; the store is not the source of truth). A new minor or major triggers the dismissible update notice, a patch never does; an installed version below `min` is blocked for any delta.
+- When a platform has no configured value, its fields are `null` instead of failing: the client treats nulls exactly as a failed request (no notice, no block). The endpoint cannot fail over missing configuration; the only error response is 500, without a functional code (these values belong to the BFF; the Main API holds no app-version state and is never called).
 
 Spec only. Depends on Main API 0.0.132 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Block scope for geofencing (FLO-66).
 
