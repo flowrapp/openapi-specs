@@ -269,6 +269,129 @@ settings:
                 detail: "1006 - business does not exist"
       x-functional-errors: [1006, 1020]
 
+  current-user-notification-preferences:
+    get:
+      summary: Get the current user's push-notification preferences
+      description: >
+        Returns the owner/manager push-notification preferences of the
+        authenticated user in this business. The preferences are personal:
+        one piece of truth per (user, business, notification type); when no
+        preference is stored for the user and type, the default of the type
+        is returned: `true` for every key except `workerClockIn` and
+        `workerClockOut`, which default to `false`. Requires an active
+        membership in the business; no additional permission, because members
+        edit only their own preferences. There is no business-wide or
+        per-other-user notification preference. Worker-side preferences
+        (shift reminders, geofence alerts) are out of scope of this version.
+      tags: [Settings]
+      operationId: getCurrentUserNotificationPreferences
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: Unique identifier of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: >
+            Current user's push-notification preferences retrieved
+            successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "../../components/settings/components.yml#/components/schemas/ManagerNotificationPreferencesDTO"
+        "401":
+          description: Authentication is required
+        "403":
+          description: Current user is not a member of this business
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 403
+                detail: "1015 - user is not member of business"
+        "404":
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+      x-functional-errors: [1006, 1015]
+
+    put:
+      summary: Update the current user's push-notification preferences
+      description: >
+        Replaces the owner/manager push-notification preferences of the
+        authenticated user in this business. All-or-nothing: the body must
+        carry all seven keys. When no preference is stored, the server treats
+        the absent type as its default, so the caller that reads before
+        writing never loses values; writing the same value repeatedly is
+        safe. Requires an active membership in the business; no additional
+        permission, because members edit only their own preferences. Changing
+        these preferences does not emit any realtime signal. Worker-side
+        preferences (shift reminders, geofence alerts) are out of scope of
+        this version.
+      tags: [Settings]
+      operationId: updateCurrentUserNotificationPreferences
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: Unique identifier of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        description: Replacement values; all seven keys mandatory
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/settings/components.yml#/components/schemas/ManagerNotificationPreferencesUpdateRequestDTO"
+      responses:
+        "204":
+          description: Push-notification preferences updated successfully.
+        "400":
+          description: >
+            A missing key, or an invalid body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
+        "401":
+          description: Authentication is required
+        "403":
+          description: Current user is not a member of this business
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 403
+                detail: "1015 - user is not member of business"
+        "404":
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+      x-functional-errors: [1006, 1015]
+
   business-user-geofencing:
     patch:
       summary: Update a business user's geofencing policy

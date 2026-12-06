@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.0.133 (proposal, pending approval)
+## 0.0.134 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Push-notification preferences per user and business, owner/manager side (FLO-72). Coordinate with BFF API 0.0.130 (proposal).
+
+### Added
+
+- `getCurrentUserNotificationPreferences` and `updateCurrentUserNotificationPreferences` (`GET`/`PUT /api/v1/businesses/{businessId}/notification-preferences/users/me`). The preferences are personal: one piece of truth per `(user, business, notification type)`; when none is stored, the default of the type applies. Requires an active membership and no additional permission, because a member edits only their own preferences — no `CLOCKING_SETTINGS_MANAGE`, no business-wide setting, no per-other-user values.
+- `ManagerNotificationPreferencesDTO` (owner/manager toggles): `workerClockIn` and `workerClockOut` default `false`, `attendanceIncidents`, `longOpenShifts`, `shiftChangeRequests`, `planningAlerts` and `teamInvitations` default `true`. Clock pushes never reach the user who clocked.
+- `ManagerNotificationPreferencesUpdateRequestDTO`. The PUT is all-or-nothing: all seven keys are mandatory, because with defaults-in-domain a partial body is indistinguishable from the default state.
+- Errors as in the existing current-user settings reads: `403` `1015` when not a member, `404` `1006` when the business does not exist. No new functional code.
+- Changing the preferences emits no realtime signal: the toggles matter when the device is open, and the read happens on settings entry, not continuously.
+
+### Out of scope of this version
+
+- The worker-side toggles (`shiftReminders`, `geofenceAlerts`) and their endpoints are intentionally not part of this change: global worker preferences move to a separate issue so they are not mixed with the per-business manager table.
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Attendance tolerances per direction (FLO-71). Coordinate with BFF API 0.0.128 (proposal).
 

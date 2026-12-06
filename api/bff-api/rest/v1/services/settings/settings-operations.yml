@@ -1,4 +1,155 @@
 settings:
+  manager-notification-preferences:
+    get:
+      summary: Get current user's owner/manager push-notification preferences
+      description: >-
+        Returns the owner/manager-side push-notification preferences of the
+        authenticated user in this business: `workerClockIn` and
+        `workerClockOut` (real-time clock pushes, default `false` — the user
+        who clocks never receives their own), `attendanceIncidents`,
+        `longOpenShifts`, `shiftChangeRequests`, `planningAlerts` and
+        `teamInvitations` (default `true`). Missing preferences default to
+        those values. The user is identified by the bearer token, not by a
+        supplied user identifier, and each member edits only their own
+        preferences: no `CLOCKING_SETTINGS_MANAGE` is required. Requires an
+        active membership in this business. Pass-through to the Main API
+        current-user notification-preferences endpoint.
+      tags: [Manager]
+      operationId: getManagerNotificationPreferences
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Current user's manager notification preferences retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../../components/settings/\
+                  components.yml#/components/schemas/ManagerNotificationPreferencesDTO"
+              example:
+                workerClockIn: false
+                workerClockOut: false
+                attendanceIncidents: true
+                longOpenShifts: true
+                shiftChangeRequests: true
+                planningAlerts: true
+                teamInvitations: true
+        "401":
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+        "403":
+          description: Current user is not a member of this business
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 403
+                detail: "1015 - user is not member of business"
+        "404":
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+      x-functional-errors: [1006, 1015]
+
+    put:
+      summary: Update current user's owner/manager push-notification preferences
+      description: >-
+        Replaces the owner/manager-side push-notification preferences of the
+        authenticated user in this business. All-or-nothing: the body must
+        carry all seven keys. Each member edits only their own preferences, so
+        no `CLOCKING_SETTINGS_MANAGE` is required; an active membership in the
+        business is enough. Changing them does not emit any realtime signal.
+        Pass-through to the Main API current-user notification-preferences
+        endpoint.
+      tags: [Manager]
+      operationId: updateManagerNotificationPreferences
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        description: Replacement values; all seven keys mandatory
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/settings/\
+                components.yml#/components/schemas/ManagerNotificationPreferencesUpdateRequestDTO"
+            example:
+              workerClockIn: true
+              workerClockOut: false
+              attendanceIncidents: true
+              longOpenShifts: true
+              shiftChangeRequests: true
+              planningAlerts: true
+              teamInvitations: true
+      responses:
+        "204":
+          description: Manager notification preferences updated successfully
+        "400":
+          description: Request body is invalid (a key is missing, or an unknown key appears)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+        "401":
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+        "403":
+          description: Current user is not a member of this business
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 403
+                detail: "1015 - user is not member of business"
+        "404":
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+      x-functional-errors: [1006, 1015]
+
   current-user-geofencing:
     get:
       summary: Get current user's effective geofencing policy for a business

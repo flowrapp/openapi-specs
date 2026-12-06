@@ -368,6 +368,9 @@ paths:
   "/api/v1/manager/businesses/{businessId}/settings/attendance-tolerances":
     $ref: "v1/services/settings/settings-operations.yml#/settings/manager-bu\
       siness-attendance-tolerances"
+  "/api/v1/manager/businesses/{businessId}/settings/notification-preferences":
+    $ref: "v1/services/settings/settings-operations.yml#/settings/manager-n\
+      otification-preferences"
   "/api/v1/manager/businesses/{businessId}/settings/auto-clocking":
     $ref: "v1/services/settings/settings-operations.yml#/settings/manager-bu\
       siness-auto-clocking"

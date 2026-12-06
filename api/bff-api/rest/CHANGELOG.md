@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.0.129 (proposal, pending approval)
+## 0.0.130 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.134 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Push-notification preferences per user and business, owner/manager side (FLO-72).
+
+### Added
+
+- `getManagerNotificationPreferences` / `updateManagerNotificationPreferences` (`GET`/`PUT /api/v1/manager/businesses/{businessId}/settings/notification-preferences`): the owner/manager toggles `workerClockIn` and `workerClockOut` (default `false`, never sent to the user who clocked) and `attendanceIncidents`, `longOpenShifts`, `shiftChangeRequests`, `planningAlerts`, `teamInvitations` (default `true`). PUT is all-or-nothing (all seven keys mandatory). Each member edits only their own preferences: `CLOCKING_SETTINGS_MANAGE` is NOT required, an active membership is enough.
+- `ManagerNotificationPreferencesDTO` and `ManagerNotificationPreferencesUpdateRequestDTO`. Pass-through of the Main API current-user notification-preferences endpoint; one piece of truth per `(user, business, notification type)` with server-side defaults when nothing is stored.
+- Errors mirror the existing settings reads: `403` `1015` (not a member), `404` `1006` (business not found). No new functional code, no realtime signal.
+
+### Out of scope of this version
+
+- The worker-side toggles (`shiftReminders`, `geofenceAlerts`) and the worker endpoint are intentionally not part of this change: global worker preferences move to a separate issue.
 
 Spec only. Depends on Main API 0.0.133 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Attendance tolerances per direction (FLO-71).
 
