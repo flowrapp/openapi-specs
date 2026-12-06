@@ -209,6 +209,8 @@ businesses:
                     features: [SCHEDULING, ATTENDANCE, ADVANCED_PLANNING]
                     longOpenAfterMinutes: 720
                     attendanceToleranceMinutes: 5
+                    attendanceEntryToleranceMinutes: 5
+                    attendanceExitToleranceMinutes: 5
                   - id: 102
                     nif: "B87654321"
                     name: "Tea Corner"
@@ -240,6 +242,8 @@ businesses:
                     features: [SCHEDULING]
                     longOpenAfterMinutes: 720
                     attendanceToleranceMinutes: 5
+                    attendanceEntryToleranceMinutes: 5
+                    attendanceExitToleranceMinutes: 5
         '401':
           description: Unauthorized
 

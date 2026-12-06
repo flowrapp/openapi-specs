@@ -47,6 +47,60 @@ components:
           example: false
       required: [enabled]
 
+    ManagerAttendanceTolerancesDTO:
+      type: object
+      description: >-
+        Attendance tolerances of the business, in minutes, one per direction
+        (entry and exit). Fields of the business, not per-member values and not
+        business-settings keys. Editing requires `CLOCKING_SETTINGS_MANAGE`.
+        Forwarded from the Main API `AttendanceTolerances`.
+      properties:
+        businessId:
+          type: integer
+          format: int64
+          minimum: 1
+        entryToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Minutes tolerated for entry deviations (early or late entry).
+            The no-show detection uses the shift start plus this value.
+          example: 5
+        exitToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Minutes tolerated for exit deviations and for the unexplained-gap
+            evaluation.
+          example: 5
+      required: [businessId, entryToleranceMinutes, exitToleranceMinutes]
+
+    ManagerAttendanceTolerancesRequestDTO:
+      type: object
+      description: >
+        Replacement attendance tolerances, one value per direction. Both fields
+        are mandatory: partial updates are not accepted. Pass-through to the
+        Main API `updateAttendanceTolerances`.
+      additionalProperties: false
+      properties:
+        entryToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          example: 10
+        exitToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          example: 5
+      required: [entryToleranceMinutes, exitToleranceMinutes]
+
     ManagerAutoClockingSettingsDTO:
       type: object
       description: Business-wide auto-clocking setting and per-user preferences.

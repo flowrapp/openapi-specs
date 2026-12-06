@@ -77,6 +77,8 @@ worker:
                   plan: PROFESSIONAL
                   features: [SCHEDULING, ATTENDANCE, ADVANCED_PLANNING]
                   attendanceToleranceMinutes: 5
+                  attendanceEntryToleranceMinutes: 5
+                  attendanceExitToleranceMinutes: 5
                   contractStatus: null
                   contractStartDate: null
                 - id: 202
@@ -111,6 +113,8 @@ worker:
                   plan: ESSENTIAL
                   features: [SCHEDULING]
                   attendanceToleranceMinutes: 5
+                  attendanceEntryToleranceMinutes: 5
+                  attendanceExitToleranceMinutes: 5
                   contractStatus: UPCOMING
                   contractStartDate: "2027-04-01"
         '401':

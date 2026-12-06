@@ -118,6 +118,30 @@ components:
             call). The same value for every role. It is changed only through the Main API
             attendance-tolerance endpoint.
           example: 5
+        attendanceEntryToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Read-only. Minutes tolerated for entry deviations (early or late entry) in this
+            business (the Main API `getUserBusinesses`
+            `attendanceEntryToleranceMinutes`, forwarded unchanged; no extra Main API call).
+            The no-show detection uses the shift start plus this value. Additive and optional:
+            absent when the server predates this field. Editing is a manager operation
+            (`updateManagerBusinessAttendanceTolerances`).
+          example: 5
+        attendanceExitToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Read-only. Minutes tolerated for exit deviations and for the unexplained-gap
+            evaluation in this business (the Main API `getUserBusinesses`
+            `attendanceExitToleranceMinutes`, forwarded unchanged; no extra Main API call).
+            Additive and optional: absent when the server predates this field.
+          example: 5
         contractStatus:
           description: >
             Only populated for EMPLOYEE memberships (null for OWNER or when contract data could not be

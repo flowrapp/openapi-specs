@@ -774,6 +774,7 @@ components:
         Single attendance tolerance of the business, in minutes. It is a field
         of the business, not a per-member value and not a business-settings key.
         Only the OWNER may change it.
+      deprecated: true
       properties:
         businessId:
           type: integer
@@ -787,9 +788,43 @@ components:
           example: 5
       required: [businessId, toleranceMinutes]
 
+    AttendanceTolerancesDTO:
+      type: object
+      description: >
+        Attendance tolerances of the business, in minutes, one per direction
+        (entry and exit). Fields of the business, not per-member values and not
+        business-settings keys. Only an OWNER, or a member with
+        `CLOCKING_SETTINGS_MANAGE`, may change them.
+      properties:
+        businessId:
+          type: integer
+          format: int64
+          minimum: 1
+        entryToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Minutes tolerated for entry deviations (early or late entry).
+          example: 5
+        exitToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Minutes tolerated for exit deviations and for the unexplained-gap
+            evaluation.
+          example: 5
+      required: [businessId, entryToleranceMinutes, exitToleranceMinutes]
+
     AttendanceToleranceUpdateRequestDTO:
       type: object
-      description: Replacement business attendance tolerance.
+      description: >
+        Replacement business attendance tolerance. Sets the same value for both
+        directions. Supported while clients migrate to
+        `AttendanceTolerancesUpdateRequestDTO`.
       additionalProperties: false
       properties:
         toleranceMinutes:
@@ -799,6 +834,27 @@ components:
           maximum: 1440
           example: 10
       required: [toleranceMinutes]
+
+    AttendanceTolerancesUpdateRequestDTO:
+      type: object
+      description: >
+        Replacement business attendance tolerances, one value per direction.
+        Both fields are mandatory: partial updates are not accepted.
+      additionalProperties: false
+      properties:
+        entryToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          example: 10
+        exitToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          example: 5
+      required: [entryToleranceMinutes, exitToleranceMinutes]
 
     AttendanceMatchResolutionRequestDTO:
       type: object

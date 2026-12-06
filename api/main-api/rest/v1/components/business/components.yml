@@ -164,7 +164,34 @@ components:
           format: int32
           minimum: 0
           maximum: 1440
-          description: Minutes tolerated for attendance deviations in this business.
+          description: >
+            Minutes tolerated for attendance deviations in this business,
+            kept for every existing Main API consumer. New clients read
+            `attendanceEntryToleranceMinutes` and
+            `attendanceExitToleranceMinutes`; both always match this value
+            while it is present.
+          example: 5
+        attendanceEntryToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Minutes tolerated for entry deviations (early or late entry) in
+            this business. Written together with
+            `attendanceExitToleranceMinutes` by `updateAttendanceTolerances`.
+            Absent in Main API responses older than its introduction.
+          example: 5
+        attendanceExitToleranceMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1440
+          description: >
+            Minutes tolerated for exit deviations and for the unexplained-gap
+            evaluation in this business. Written together with
+            `attendanceEntryToleranceMinutes` by `updateAttendanceTolerances`.
+            Absent in Main API responses older than its introduction.
           example: 5
       required:
         - id

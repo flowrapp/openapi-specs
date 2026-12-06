@@ -466,6 +466,9 @@ paths:
   "/api/v1/businesses/{businessId}/attendance-tolerance":
     $ref: "v1/services/attendance/attendance-operations.yml#/attendance/tole\
       rance"
+  "/api/v1/businesses/{businessId}/attendance-tolerances":
+    $ref: "v1/services/attendance/attendance-operations.yml#/attendance/tol\
+      erances"
   "/api/v1/businesses/{businessId}/attendance-matches/{attendanceMatchId}":
     $ref: "v1/services/attendance/attendance-operations.yml#/attendance/busi\
       ness-match-detail"
@@ -581,9 +584,15 @@ components:
     AttendanceTolerance:
       $ref: "v1/components/attendance/components.yml#/components/schemas/Atten\
         danceToleranceDTO"
+    AttendanceTolerances:
+      $ref: "v1/components/attendance/components.yml#/components/schemas/Atten\
+        danceTolerancesDTO"
     AttendanceToleranceUpdateRequest:
       $ref: "v1/components/attendance/components.yml#/components/schemas/Atten\
         danceToleranceUpdateRequestDTO"
+    AttendanceTolerancesUpdateRequest:
+      $ref: "v1/components/attendance/components.yml#/components/schemas/Atten\
+        danceTolerancesUpdateRequestDTO"
     AttendanceMatchResolutionRequest:
       $ref: "v1/components/attendance/components.yml#/components/schemas/Atten\
         danceMatchResolutionRequestDTO"
