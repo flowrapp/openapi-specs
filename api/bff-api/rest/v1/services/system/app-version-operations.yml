@@ -1,0 +1,39 @@
+appVersion:
+  app-version:
+    get:
+      summary: Public app version availability
+      description: >
+        Public route (`security` is empty), same idea as `ping` and the Clerk
+        webhook. Unauthenticated. The mobile app calls it when it opens (at
+        most once a day) to learn whether a newer app version is available and
+        where to send the user.
+
+        The BFF owns this data; the Main API holds no app-version state and
+        this operation never calls Main. `latest` and `min` are the versions
+        actually published (the store is not the source of truth). An update
+        notice applies to a new minor or major version; a patch never triggers
+        the notice. Versions being lower than `min` blocks every clock/domain
+        action the app decides, for any older version (the comparison is plain
+        semver, not only minor/major).
+
+        When the environment variables for at least one platform are not
+        configured, that platform object is still present with `latest` and
+        `min` null: the client must treat nulls as "no notice, no block" and
+        behave exactly as when the request fails. The BFF never fails the
+        request over missing configuration.
+      tags:
+        - System
+      operationId: getAppVersion
+      security: []
+      responses:
+        '200':
+          description: >
+            Current published version guidance per platform. Every field can
+            be null when the platform has no published or minimum version
+            configured yet.
+          content:
+            application/json:
+              schema:
+                $ref: '../../components/appVersion/components.yml#/components/schemas/AppVersionDTO'
+        '500':
+          description: Unexpected BFF failure. No functional code (no business rule can reject this read).
