@@ -168,8 +168,12 @@ components:
             Minutes tolerated for attendance deviations in this business,
             kept for every existing Main API consumer. New clients read
             `attendanceEntryToleranceMinutes` and
-            `attendanceExitToleranceMinutes`; both always match this value
-            while it is present.
+            `attendanceEntryToleranceMinutes` and
+            `attendanceExitToleranceMinutes`. When the two directions differ,
+            this legacy field mirrors the ENTRY tolerance
+            (`attendanceEntryToleranceMinutes`); it is the same value while
+            both directions are equal. Not deprecated and not detached:
+            it stays a required field with the same meaning for old clients.
           example: 5
         attendanceEntryToleranceMinutes:
           type: integer

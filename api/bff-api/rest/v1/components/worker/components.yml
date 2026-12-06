@@ -115,8 +115,10 @@ components:
           description: >
             Read-only. Minutes tolerated for attendance deviations in this business (the Main API
             `getUserBusinesses` `attendanceToleranceMinutes`, forwarded unchanged; no extra Main API
-            call). The same value for every role. It is changed only through the Main API
-            attendance-tolerance endpoint.
+            call). The same value for every role. When the entry and exit tolerances differ, it
+            mirrors the ENTRY tolerance (`attendanceEntryToleranceMinutes`); additively kept, never
+            removed, same meaning for old clients. Editing is the manager operation
+            (`updateManagerBusinessAttendanceTolerances`).
           example: 5
         attendanceEntryToleranceMinutes:
           type: integer
