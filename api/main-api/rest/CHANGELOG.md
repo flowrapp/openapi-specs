@@ -6,7 +6,7 @@ Spec only. No repository tag is created by this change. `info.version` stays `0.
 
 ### Added
 
-- `attendanceEntryToleranceMinutes` and `attendanceExitToleranceMinutes` (integer 0–1440, optional) on `BusinessResponseDTO` (`getUserBusinesses`): the tolerance per direction. Existing businesses keep `attendanceToleranceMinutes` (the value before the split, default 5) and every implementation sets the two new fields to the same stored value, so the three agree.
+- `attendanceEntryToleranceMinutes` and `attendanceExitToleranceMinutes` (integer 0–1440, optional) on `BusinessResponseDTO` (`getUserBusinesses`): the tolerance per direction. Existing businesses keep `attendanceToleranceMinutes` (the value before the split, default 5). The legacy field is not removed: when the two directions differ, it mirrors the entry tolerance (`attendanceEntryToleranceMinutes`), and it is the same value while both are equal.
 - `updateAttendanceTolerances` (`PUT /api/v1/businesses/{businessId}/attendance-tolerances`): replaces both values in one request (`AttendanceTolerancesUpdateRequestDTO`, both fields mandatory; no partial update). Permission follows the root table (`CLOCKING_SETTINGS_MANAGE`; the root wording supersedes the old OWNER-only sentence). Returns `AttendanceTolerancesDTO` with `businessId`, `entryToleranceMinutes` and `exitToleranceMinutes`. Same functional errors as `updateAttendanceTolerance` (1006, 1020, 1077).
 - `AttendanceTolerances` and `AttendanceTolerancesUpdateRequest` root schemas.
 
