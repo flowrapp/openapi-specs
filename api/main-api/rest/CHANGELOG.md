@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.0.132 (proposal, pending approval)
+## 0.0.133 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Attendance tolerances per direction (FLO-71). Coordinate with BFF API 0.0.128 (proposal).
+
+### Added
+
+- `attendanceEntryToleranceMinutes` and `attendanceExitToleranceMinutes` (integer 0–1440, optional) on `BusinessResponseDTO` (`getUserBusinesses`): the tolerance per direction. Existing businesses keep `attendanceToleranceMinutes` (the value before the split, default 5) and every implementation sets the two new fields to the same stored value, so the three agree.
+- `updateAttendanceTolerances` (`PUT /api/v1/businesses/{businessId}/attendance-tolerances`): replaces both values in one request (`AttendanceTolerancesUpdateRequestDTO`, both fields mandatory; no partial update). Permission follows the root table (`CLOCKING_SETTINGS_MANAGE`; the root wording supersedes the old OWNER-only sentence). Returns `AttendanceTolerancesDTO` with `businessId`, `entryToleranceMinutes` and `exitToleranceMinutes`. Same functional errors as `updateAttendanceTolerance` (1006, 1020, 1077).
+- `AttendanceTolerances` and `AttendanceTolerancesUpdateRequest` root schemas.
+
+### Changed
+
+- `updateAttendanceTolerance` (`PUT /api/v1/businesses/{businessId}/attendance-tolerance`) and its schemas are deprecated: they set the same value for both directions and keep working for existing clients. No operation, path, required field or error code is removed.
+- Behavior contract, no schema change: changing a tolerance does not re-evaluate past matches — only evaluations made after the change use the new values, and matches keep the `toleranceSeconds` recorded when they were evaluated. A lowered tolerance still reprocesses the no-shows the previous, wider tolerance skipped. The no-show point stays shift start plus the entry tolerance; the unexplained-gap evaluation uses the exit tolerance.
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Block scope for geofencing (FLO-66): a BLOCK policy can apply only to clock-in, only to clock-out, or to both. Coordinate with BFF API 0.0.127 (proposal).
 

@@ -305,6 +305,76 @@ attendance:
               example: {status: 404, detail: '1006 - business does not exist'}
       x-functional-errors: [1006, 1015, 1020, 1111, 1157]
 
+  tolerances:
+    put:
+      summary: Update business attendance tolerances per direction
+      description: >
+        Replaces the attendance tolerances of the business, one value for entry
+        and one for exit, in minutes. They are fields of the business, not
+        per-member values and not business-settings keys. Permission follows
+        the root table: an OWNER or a member with `CLOCKING_SETTINGS_MANAGE`.
+        The values are what attendance deviation and no-show calculations use.
+        Changing them does not re-evaluate past matches: only evaluations made
+        after the change use the new values, and matches keep the
+        `toleranceSeconds` recorded when they were evaluated. The read-side
+        calculated views (metrics, lifecycle, alerts) use the current values.
+        The no-show detection uses the shift start plus the entry tolerance;
+        the unexplained-gap evaluation uses the exit tolerance. A lowered
+        tolerance still reprocesses the no-shows the previous, wider tolerance
+        skipped, so none is lost.
+      tags: [Attendance]
+      operationId: updateAttendanceTolerances
+      security:
+        - basicAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: Business whose attendance tolerances are changed.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        description: Replacement attendance tolerances, one per direction.
+        content:
+          application/json:
+            schema:
+              $ref: '../../../open-api-rest.yml#/components/schemas/AttendanceTolerancesUpdateRequest'
+      responses:
+        '200':
+          description: Attendance tolerances updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '../../../open-api-rest.yml#/components/schemas/AttendanceTolerances'
+        '400':
+          description: A tolerance is invalid (the value must be between 0 and 1440 minutes).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              example: {status: 400, detail: '1077 - attendance tolerance is invalid'}
+        '401':
+          description: Unauthorized.
+        '403':
+          description: The authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              example: {status: 403, detail: '1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business'}
+        '404':
+          description: Business not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              example: {status: 404, detail: '1006 - business does not exist'}
+      x-functional-errors: [1006, 1020, 1077]
+
   tolerance:
     put:
       summary: Update business attendance tolerance
@@ -314,6 +384,10 @@ attendance:
         and it is not a business-settings key. Only the OWNER may change it.
         The tolerance is what attendance deviation and no-show calculations use.
         Existing affected matches are queued for reconciliation.
+        Deprecated: it sets the same value for both directions and keeps
+        working for existing clients. New clients call `updateAttendanceTolerances`
+        with one value per direction.
+      deprecated: true
       tags: [Attendance]
       operationId: updateAttendanceTolerance
       security:

@@ -425,6 +425,158 @@ settings:
                     status: 404
                     detail: "business user not found in this business"
 
+  manager-business-attendance-tolerances:
+    get:
+      summary: Get manager business attendance tolerances
+      description: >-
+        Returns the attendance tolerances of the business, in minutes, one per
+        direction: `entryToleranceMinutes` for entry deviations and for the
+        no-show point (shift start plus this value), and `exitToleranceMinutes`
+        for exit deviations and for the unexplained-gap evaluation. They are
+        fields of the business, not per-member values and not business-settings
+        keys. Requires `CLOCKING_SETTINGS_MANAGE`. Pass-through to the Main API
+        `updateAttendanceTolerances` shape.
+      tags: [Manager]
+      operationId: getManagerBusinessAttendanceTolerances
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Business attendance tolerances retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../../components/settings/\
+                  components.yml#/components/schemas/ManagerAttendanceTolerancesDTO"
+              example:
+                businessId: 101
+                entryToleranceMinutes: 5
+                exitToleranceMinutes: 10
+        "401":
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+        "403":
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 403
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
+        "404":
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+
+    put:
+      summary: Update manager business attendance tolerances
+      description: >-
+        Replaces both attendance tolerances of the business, one value per
+        direction; partial updates are not accepted. Requires
+        `CLOCKING_SETTINGS_MANAGE`. Pass-through to the Main API
+        `updateAttendanceTolerances`, including its functional errors.
+        Changing them does not re-evaluate past matches: only evaluations made
+        after the change use the new values, and matches keep the
+        `toleranceSeconds` recorded when they were evaluated. The read-side
+        calculated views (metrics, lifecycle, alerts) use the current values.
+        A lowered tolerance still reprocesses the no-shows the previous,
+        wider tolerance skipped, so none is lost.
+      tags: [Manager]
+      operationId: updateManagerBusinessAttendanceTolerances
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        description: Replacement attendance tolerances, one per direction
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/settings/\
+                components.yml#/components/schemas/ManagerAttendanceTolerancesRequestDTO"
+            example:
+              entryToleranceMinutes: 10
+              exitToleranceMinutes: 5
+      responses:
+        "200":
+          description: Business attendance tolerances updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "../../components/settings/\
+                  components.yml#/components/schemas/ManagerAttendanceTolerancesDTO"
+              example:
+                businessId: 101
+                entryToleranceMinutes: 10
+                exitToleranceMinutes: 5
+        "400":
+          description: A tolerance is invalid (1077, the value must be between 0 and 1440 minutes), or the request body is invalid
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 400
+                detail: "1077 - attendance tolerance is invalid"
+        "401":
+          description: Authentication is required
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+        "403":
+          description: Authenticated user lacks `CLOCKING_SETTINGS_MANAGE` in the business, or is not a member
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 403
+                detail: "1020 - user lacks permission CLOCKING_SETTINGS_MANAGE in business"
+        "404":
+          description: Business not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 404
+                detail: "1006 - business does not exist"
+      x-functional-errors: [1006, 1020, 1077]
+
   manager-business-auto-clocking:
     get:
       summary: Get manager business auto-clocking settings

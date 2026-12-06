@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.0.129 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.133 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Attendance tolerances per direction (FLO-71).
+
+### Added
+
+- `getManagerBusinessAttendanceTolerances` and `updateManagerBusinessAttendanceTolerances` (`GET`/`PUT /api/v1/manager/businesses/{businessId}/settings/attendance-tolerances`): the business attendance tolerances per direction, `entryToleranceMinutes` (entry deviations, and the no-show point at shift start plus this value) and `exitToleranceMinutes` (exit deviations and the unexplained-gap evaluation), both 0–1440. Requires `CLOCKING_SETTINGS_MANAGE`. Pass-through of the Main API `updateAttendanceTolerances` shape and functional errors (`1077` invalid value, `403` `1020`, `404` `1006`). The PUT body is all-or-nothing: both fields mandatory, no partial update.
+- `ManagerAttendanceTolerancesDTO` and `ManagerAttendanceTolerancesRequestDTO` root schemas.
+- Optional `attendanceEntryToleranceMinutes` and `attendanceExitToleranceMinutes` (integer 0–1440) on `WorkerBusinessResponseDTO` (`getWorkerBusinesses`), forwarded unchanged from Main. Both are read-only; editing is the manager operation above. Absent when the server predates them. The existing `attendanceToleranceMinutes` stays required and unchanged, so clients can ignore the new fields.
+- Changing a tolerance does not re-evaluate past matches: only evaluations made after the change use the new values, and matches keep the `toleranceSeconds` recorded when they were evaluated. No schema change; the PUT description documents it.
+
+Spec only. Depends on Main API 0.0.132 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Block scope for geofencing (FLO-66).
+
 ## 0.0.128 (proposal, pending approval)
 
 Spec only. No dependency on a Main API proposal. No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Public app-version endpoint (FLO-70).

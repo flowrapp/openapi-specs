@@ -365,6 +365,9 @@ paths:
     $ref: "v1/services/manager/geofence-zones-operations.yml#/geofenceZones/collection"
   "/api/v1/manager/businesses/{businessId}/geofence-zones/{geofenceZoneId}":
     $ref: "v1/services/manager/geofence-zones-operations.yml#/geofenceZones/item"
+  "/api/v1/manager/businesses/{businessId}/settings/attendance-tolerances":
+    $ref: "v1/services/settings/settings-operations.yml#/settings/manager-bu\
+      siness-attendance-tolerances"
   "/api/v1/manager/businesses/{businessId}/settings/auto-clocking":
     $ref: "v1/services/settings/settings-operations.yml#/settings/manager-bu\
       siness-auto-clocking"
@@ -457,6 +460,12 @@ components:
       $ref: "v1/components/liveClock/components.yml#/components/schemas/LiveClockState"
     SyncReadyEvent:
       $ref: "v1/components/realtime/components.yml#/components/schemas/SyncReadyEvent"
+    ManagerAttendanceTolerances:
+      $ref: "v1/components/settings/components.yml#/components/schemas/Manag\
+        erAttendanceTolerancesDTO"
+    ManagerAttendanceTolerancesRequest:
+      $ref: "v1/components/settings/components.yml#/components/schemas/Manag\
+        erAttendanceTolerancesRequestDTO"
     SyncEvent:
       $ref: "v1/components/realtime/components.yml#/components/schemas/SyncEvent"
     SyncTopic:
