@@ -1,0 +1,18 @@
+api/bff-api/rest/CHANGELOG.md
+  h_a041df4244d543 5,10,13-16
+api/main-api/rest/CHANGELOG.md
+  h_a041df4244d543 5,9,11,15-18
+api/main-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 276-285,307,333-342,358,362,368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "efb171a03dbfd82d860a1b457122aa86203b8e5a",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
