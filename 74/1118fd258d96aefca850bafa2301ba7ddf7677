@@ -1,0 +1,28 @@
+api/bff-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-12
+api/bff-api/rest/open-api-rest.yml
+  h_a041df4244d543 371-376
+api/bff-api/rest/v1/components/settings/components.yml
+  h_a041df4244d543 288-414
+api/bff-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 2-292
+api/main-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-14
+api/main-api/rest/open-api-rest.yml
+  h_a041df4244d543 208-209
+api/main-api/rest/v1/components/settings/components.yml
+  h_a041df4244d543 236-380
+api/main-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 272-405
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "741118fd258d96aefca850bafa2301ba7ddf7677",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
