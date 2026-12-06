@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.0.134 (proposal, pending approval)
+## 0.0.135 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Per-clock origin and geofence outcome on worklogs (FLO-73). Coordinate with BFF API 0.0.131 (proposal).
+
+### Added
+
+- `ClockGeofenceOutcome` (`INSIDE`, `OUTSIDE`, `NO_LOCATION`): the stored outcome of the geofence check of one clock action, exposed per clock end instead of only inside its OUTSIDE_GEOFENCE incident. New values may be added; clients must tolerate unknown values.
+- Optional `clockInGeofenceOutcome` and `clockOutGeofenceOutcome` (each `ClockGeofenceOutcome` or `null`) on `WorkLogResponseDTO` (`getShiftAttendance.worklogs` and every other shape embedding it). The backend projects them per worklog from the stored geofence checks in batch (one query per response, no N+1); a check exists for every accepted clock (manual or automatic) after the geofence-check tables, `UNIQUE (worklog_id, action)`; a later correction does not recompute the stored check. `null` means no check stored for that action (e.g. a rejected BLOCK action or an ALLOW clock sent without location) — a different state from `NO_LOCATION`, which is a stored check for a clock without device location. Clients treat both as «no location available» and must never infer the outcome from the origin, the other end, or `null`.
+- `WorklogOriginDTO` and the existing `clockInOrigin` / `clockOutOrigin` fields are unchanged and keep the full enum (`MANUAL`, `GEOFENCE`, `QR`, `AUTOMATIC`, `ADMIN`, `UNKNOWN`); `UNKNOWN` exists only on migrated historical rows and is never presented as manual.
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Push-notification preferences per user and business, owner/manager side (FLO-72). Coordinate with BFF API 0.0.130 (proposal).
 

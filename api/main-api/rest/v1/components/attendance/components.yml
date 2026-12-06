@@ -1088,3 +1088,20 @@ components:
             resolved incident, are not counted. Always at least 1: rows with zero are omitted.
           example: 1
       required: [userId, date, unjustifiedCount]
+
+    ClockGeofenceOutcomeDTO:
+      type: string
+      description: >
+        Stored result of the geofence check of one clock action, exposed per
+        clock end (entry and exit) instead of only inside its OUTSIDE_GEOFENCE
+        incident (FLO-73). INSIDE: the recorded location was within the member's
+        effective zone at check time. OUTSIDE: beyond it. NO_LOCATION: the clock
+        carried no device location. Absent field, or null, means no check was
+        stored for that action (e.g. a rejected BLOCK action, an ALLOW clock
+        sent without location, or a worklog predating geofence checks): it is
+        the absence of the check, a different state from NO_LOCATION, which is
+        a stored check. Clients treat both as «no location available», but must
+        never infer one from the other value or from the clock origin. New
+        values may be added; clients must tolerate unknown values.
+      enum: [INSIDE, OUTSIDE, NO_LOCATION]
+      example: INSIDE

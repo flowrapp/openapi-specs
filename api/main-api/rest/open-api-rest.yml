@@ -496,6 +496,8 @@ components:
   schemas:
     LiveClockState:
       $ref: "v1/components/liveClock/components.yml#/components/schemas/LiveClockState"
+    ClockGeofenceOutcome:
+      $ref: "v1/components/attendance/components.yml#/components/schemas/ClockGeofenceOutcomeDTO"
     AttendanceMatch:
       $ref: "v1/components/attendance/components.yml#/components/schemas/Atten\
         danceMatchDTO"

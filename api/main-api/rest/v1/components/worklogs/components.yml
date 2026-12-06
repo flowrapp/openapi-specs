@@ -387,6 +387,26 @@ components:
           oneOf:
             - $ref: '#/components/schemas/WorklogOriginDTO'
             - type: 'null'
+        clockInGeofenceOutcome:
+          description: >
+            Stored geofence-check outcome of the clock-in (FLO-73). Null when
+            no check was stored for this action; NO_LOCATION is a stored check
+            for a clock without device location. Not recomputed by later
+            corrections. Additive and optional: absent when the server
+            predates this field.
+          oneOf:
+            - $ref: '../attendance/components.yml#/components/schemas/ClockGeofenceOutcomeDTO'
+            - type: 'null'
+        clockOutGeofenceOutcome:
+          description: >
+            Stored geofence-check outcome of the clock-out (FLO-73). Null when
+            no check was stored for this action or the worklog is still open.
+            NO_LOCATION is a stored check for a clock without device location.
+            Not recomputed by later corrections. Additive and optional: absent
+            when the server predates this field.
+          oneOf:
+            - $ref: '../attendance/components.yml#/components/schemas/ClockGeofenceOutcomeDTO'
+            - type: 'null'
         reviewStatus:
           $ref: '#/components/schemas/WorklogReviewStatusDTO'
         note:
