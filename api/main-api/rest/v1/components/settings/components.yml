@@ -234,54 +234,6 @@ components:
           $ref: "#/components/schemas/GeofencingBlockScope"
       required: [businessUserId, name, role, policy, effectivePolicy, avatarUrl]
 
-    WorkerNotificationPreferencesDTO:
-      type: object
-      description: >
-        Push-notification preferences of the authenticated user in one
-        business, worker side. Fields of the user, not of the business: two
-        members of the same business can have different values, and the same
-        user can have different values in different businesses. Only these two
-        keys are toggleable; the other worker notifications (published
-        schedule, shift changes, exchange and correction requests, the
-        «Recuerda fichar» nudge and the live clock / Live Activity) are always
-        on and are not part of this object.
-      additionalProperties: false
-      properties:
-        shiftReminders:
-          type: boolean
-          description: >
-            Push 10 minutes before the start and before the end of each
-            planned shift. Default true when no preference is stored.
-          example: true
-        geofenceAlerts:
-          type: boolean
-          description: >
-            Zone and auto-clocking alerts: the auto-clocking push when the
-            device enters or leaves the effective geofence zone and the local
-            in-app geofence notices. Default true when no preference is
-            stored.
-          example: true
-      required: [shiftReminders, geofenceAlerts]
-
-    WorkerNotificationPreferencesUpdateRequestDTO:
-      type: object
-      description: >
-        Replacement of the worker push-notification preferences. Both fields
-        are mandatory: without stored rows the server applies the defaults, so
-        a partial body cannot be told apart from a default and per-field
-        semantics would be ambiguous.
-      additionalProperties: false
-      properties:
-        shiftReminders:
-          type: boolean
-          description: Push 10 minutes before shift start and end.
-          example: false
-        geofenceAlerts:
-          type: boolean
-          description: Zone and auto-clocking alerts.
-          example: true
-      required: [shiftReminders, geofenceAlerts]
-
     ManagerNotificationPreferencesDTO:
       type: object
       description: >

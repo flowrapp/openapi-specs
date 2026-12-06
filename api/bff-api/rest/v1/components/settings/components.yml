@@ -286,48 +286,6 @@ components:
           $ref: "#/components/schemas/GeofencingBlockScope"
       required: [businessUserId, name, role, policy, effectivePolicy, avatarUrl]
 
-    WorkerNotificationPreferencesDTO:
-      type: object
-      description: >
-        Worker-side push-notification preferences of the authenticated user in
-        this business, forwarded from the Main API. The other worker
-        notifications (published schedule, shift changes, exchange and
-        correction requests, «Recuerda fichar», live clock) are always on and
-        have no toggle.
-      additionalProperties: false
-      properties:
-        shiftReminders:
-          type: boolean
-          description: >
-            Push 10 minutes before the start and before the end of each
-            planned shift. Default true when no preference is stored.
-          example: true
-        geofenceAlerts:
-          type: boolean
-          description: >
-            Zone and auto-clocking alerts: the auto-clocking push and the
-            local in-app geofence notices. Default true when no preference is
-            stored.
-          example: true
-      required: [shiftReminders, geofenceAlerts]
-
-    WorkerNotificationPreferencesUpdateRequestDTO:
-      type: object
-      description: >
-        Replacement of the worker push-notification preferences. Both fields
-        are mandatory (all-or-nothing).
-      additionalProperties: false
-      properties:
-        shiftReminders:
-          type: boolean
-          description: Push 10 minutes before shift start and end.
-          example: false
-        geofenceAlerts:
-          type: boolean
-          description: Zone and auto-clocking alerts.
-          example: true
-      required: [shiftReminders, geofenceAlerts]
-
     ManagerNotificationPreferencesDTO:
       type: object
       description: >

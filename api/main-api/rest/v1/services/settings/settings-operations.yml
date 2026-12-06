@@ -273,18 +273,16 @@ settings:
     get:
       summary: Get the current user's push-notification preferences
       description: >
-        Returns the push-notification preferences of the authenticated user in
-        this business. The response shape is the same for every membership,
-        but the fields the caller toggles depend on their role path: an
-        EMPLOYEE uses the worker keys (`shiftReminders`, `geofenceAlerts`);
-        an OWNER or MANAGER also uses the manager keys through
-        `updateManagerBusinessNotificationPreferences`. When no preference is
-        stored for the user and type, the default of the type is returned:
-        `true` for every key except `workerClockIn` and `workerClockOut`,
-        which default to `false`. Requires an active membership in the
-        business (OWNER or EMPLOYEE); no additional permission, because
-        members edit only their own preferences. There is no business-wide or
-        per-other-user notification preference.
+        Returns the owner/manager push-notification preferences of the
+        authenticated user in this business. The preferences are personal:
+        one piece of truth per (user, business, notification type); when no
+        preference is stored for the user and type, the default of the type
+        is returned: `true` for every key except `workerClockIn` and
+        `workerClockOut`, which default to `false`. Requires an active
+        membership in the business; no additional permission, because members
+        edit only their own preferences. There is no business-wide or
+        per-other-user notification preference. Worker-side preferences
+        (shift reminders, geofence alerts) are out of scope of this version.
       tags: [Settings]
       operationId: getCurrentUserNotificationPreferences
       security:
@@ -306,9 +304,7 @@ settings:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: "../../components/settings/components.yml#/components/schemas/WorkerNotificationPreferencesDTO"
-                  - $ref: "../../components/settings/components.yml#/components/schemas/ManagerNotificationPreferencesDTO"
+                $ref: "../../components/settings/components.yml#/components/schemas/ManagerNotificationPreferencesDTO"
         "401":
           description: Authentication is required
         "403":
@@ -334,18 +330,16 @@ settings:
     put:
       summary: Update the current user's push-notification preferences
       description: >
-        Replaces the push-notification preferences of the authenticated user
-        in this business. The body holds the worker keys, the manager keys, or
-        both: the caller may only change the keys their role uses, and the
-        server rejects keys outside the caller's role scope. Keys are
-        all-or-nothing: sending an incomplete set for a role is 400. When no
-        preference is stored, the server treats the absent type as its
-        default, so the caller that reads before writing can send only a role
-        subset without losing the other group's stored values; writing the
-        same value repeatedly is safe. Requires an active membership in the
-        business (OWNER or EMPLOYEE); no additional permission, because
-        members edit only their own preferences. Changing these preferences
-        does not emit any realtime signal.
+        Replaces the owner/manager push-notification preferences of the
+        authenticated user in this business. All-or-nothing: the body must
+        carry all seven keys. When no preference is stored, the server treats
+        the absent type as its default, so the caller that reads before
+        writing never loses values; writing the same value repeatedly is
+        safe. Requires an active membership in the business; no additional
+        permission, because members edit only their own preferences. Changing
+        these preferences does not emit any realtime signal. Worker-side
+        preferences (shift reminders, geofence alerts) are out of scope of
+        this version.
       tags: [Settings]
       operationId: updateCurrentUserNotificationPreferences
       security:
@@ -361,22 +355,17 @@ settings:
             minimum: 1
       requestBody:
         required: true
-        description: >
-          Replacement values. Worker keys, manager keys, or both; every key
-          that appears must come with a value (all-or-nothing per role).
+        description: Replacement values; all seven keys mandatory
         content:
           application/json:
             schema:
-              anyOf:
-                - $ref: "../../components/settings/components.yml#/components/schemas/WorkerNotificationPreferencesUpdateRequestDTO"
-                - $ref: "../../components/settings/components.yml#/components/schemas/ManagerNotificationPreferencesUpdateRequestDTO"
+              $ref: "../../components/settings/components.yml#/components/schemas/ManagerNotificationPreferencesUpdateRequestDTO"
       responses:
         "204":
           description: Push-notification preferences updated successfully.
         "400":
           description: >
-            One key of another role's scope, a missing key within a role set,
-            or an invalid body.
+            A missing key, or an invalid body.
           content:
             application/problem+json:
               schema:
