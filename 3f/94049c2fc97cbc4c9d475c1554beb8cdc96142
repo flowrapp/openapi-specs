@@ -1,0 +1,36 @@
+api/bff-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-15
+api/bff-api/rest/open-api-rest.yml
+  h_a041df4244d543 368-370,463-468
+api/bff-api/rest/v1/components/settings/components.yml
+  h_a041df4244d543 50-103
+api/bff-api/rest/v1/components/worker/components.yml
+  h_a041df4244d543 121-144
+api/bff-api/rest/v1/services/settings/settings-operations.yml
+  h_a041df4244d543 428-579
+api/bff-api/rest/v1/services/worker/worker-operations.yml
+  h_a041df4244d543 80-81,116-117
+api/main-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-16
+api/main-api/rest/open-api-rest.yml
+  h_a041df4244d543 469-471,587-589,593-595
+api/main-api/rest/v1/components/attendance/components.yml
+  h_a041df4244d543 777,791-821,824-827,838-858
+api/main-api/rest/v1/components/business/components.yml
+  h_a041df4244d543 167-194
+api/main-api/rest/v1/services/attendance/attendance-operations.yml
+  h_a041df4244d543 308-377,387-390
+api/main-api/rest/v1/services/business/businesses-operations.yml
+  h_a041df4244d543 212-213,245-246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3f94049c2fc97cbc4c9d475c1554beb8cdc96142",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
