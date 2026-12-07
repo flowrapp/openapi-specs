@@ -1,0 +1,19 @@
+api/bff-api/rest/v1/components/attendance/components.yml
+  s_60648c647dde34::t_eb75db0763352e 2207-2219,2690-2764
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1fdc703e8d36a4c3c0853222d844ec1fa6fd67d8",
+  "prompts": {},
+  "sessions": {
+    "s_60648c647dde34": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_db296f992ffeVoldqfkEIm5FVI",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
