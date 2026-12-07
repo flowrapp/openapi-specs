@@ -1036,7 +1036,7 @@ worklogs:
         Returns the independent comment that the responsible of the business wrote on a worklog,
         or 200 with an empty body when there is none. The comment is stored apart: reading it
         never touches the worker's `note`, hours or any calculation. Only the OWNER of the
-        business or a manager with `CLOCKING_SETTINGS_MANAGE` may read it; the worker of the
+        business or a manager with `ATTENDANCE_MANAGE` may read it; the worker of the
         worklog and anyone else, including a MANAGER without that permission, receive 403.
         A worklog of another business is 404 (1017), not 403.
       tags:
@@ -1073,7 +1073,7 @@ worklogs:
           description: Unauthorized
         '403':
           description: >
-            Neither the OWNER of the business nor a manager with `CLOCKING_SETTINGS_MANAGE`;
+            Neither the OWNER of the business nor a manager with `ATTENDANCE_MANAGE`;
             the worker of the worklog receives 403 as well
           content:
             application/problem+json:
@@ -1097,6 +1097,21 @@ worklogs:
                   value:
                     status: 404
                     detail: "1017 - worklog not found"
+        '409':
+          description: >
+            `expectedVersion` was sent and does not match the current `version` of the stored
+            comment: another manager edited it in between and the PUT overwrote nothing
+            (1049 - concurrent modification, re-read and retry)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              examples:
+                CONCURRENT_MODIFICATION:
+                  summary: "1049 - concurrent modification"
+                  value:
+                    status: 409
+                    detail: "1049 - concurrent modification"
       x-functional-errors:
         - 1006
         - 1017
@@ -1110,8 +1125,11 @@ worklogs:
         author and `createdAt` stay, and `editedAt` marks the last edition. Writing the comment
         neither approves the worklog, nor resolves attendance incidents, nor recalculates hours
         or reports, and it never touches the worker's `note`, which `management-correction` may
-        overwrite. Only the OWNER of the business or a manager with `CLOCKING_SETTINGS_MANAGE`
-        may write it.
+        overwrite. Only the OWNER of the business or a manager with `ATTENDANCE_MANAGE`
+        may write it. When `expectedVersion` is sent, it must match the current `version`
+        of the stored comment (the caller re-reads after a 409): two managers editing at
+        once never overwrite each other silently. A PUT without `expectedVersion` creates
+        the comment or replaces the text without the lock, for simple clients.
       tags:
         - Worklogs
       operationId: putWorklogManagerComment
@@ -1157,7 +1175,7 @@ worklogs:
           description: Unauthorized
         '403':
           description: >
-            Neither the OWNER of the business nor a manager with `CLOCKING_SETTINGS_MANAGE`
+            Neither the OWNER of the business nor a manager with `ATTENDANCE_MANAGE`
           content:
             application/problem+json:
               schema:
@@ -1180,10 +1198,26 @@ worklogs:
                   value:
                     status: 404
                     detail: "1017 - worklog not found"
+        '409':
+          description: >
+            `expectedVersion` was sent and does not match the current `version` of the stored
+            comment: another manager edited it in between and the PUT overwrote nothing
+            (1049 - concurrent modification, re-read and retry)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              examples:
+                CONCURRENT_MODIFICATION:
+                  summary: "1049 - concurrent modification"
+                  value:
+                    status: 409
+                    detail: "1049 - concurrent modification"
       x-functional-errors:
         - 1006
         - 1017
         - 1020
+        - 1049
 
   settings:
     put:

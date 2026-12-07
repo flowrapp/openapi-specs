@@ -611,7 +611,7 @@ manager:
         `createdAt` stay and `editedAt` marks the last edition. Writing it never approves
         the worklog, never resolves attendance incidents, never recalculates hours or
         reports, and never touches the worker's `note`. Requires an active membership and,
-        on top of it, OWNER of the business or `CLOCKING_SETTINGS_MANAGE`. Pass-through to
+        on top of it, OWNER of the business or `ATTENDANCE_MANAGE`. Pass-through to
         the Main API.
       tags: [Manager]
       operationId: putManagerWorklogComment
@@ -664,7 +664,7 @@ manager:
                 $ref: "../../components/\
                   common/components.yml#/components/schemas/ProblemDetail"
         "403":
-          description: Not a member, or member without OWNER or `CLOCKING_SETTINGS_MANAGE`
+          description: Not a member, or member without OWNER or `ATTENDANCE_MANAGE`
           content:
             application/problem+json:
               schema:
@@ -691,7 +691,20 @@ manager:
               example:
                 status: 404
                 detail: "1017 - worklog not found"
-      x-functional-errors: [1006, 1015, 1017, 1020]
+        "409":
+          description: >
+            `expectedVersion` was sent and does not match the current `version` of the stored
+            comment: another manager edited it in between; the PUT overwrote nothing (1049,
+            re-read and retry). Pass-through of the Main API.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/\
+                  common/components.yml#/components/schemas/ProblemDetail"
+              example:
+                status: 409
+                detail: "1049 - resource was modified concurrently"
+      x-functional-errors: [1006, 1015, 1017, 1020, 1049]
 
   invitations:
     post:

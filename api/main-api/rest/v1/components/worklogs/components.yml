@@ -435,7 +435,17 @@ components:
           maxLength: 500
           description: Comment text, non-blank, trimmed on write.
           example: "Confirmado con el cliente: entrada real 9:05"
-      required: [id, worklogId, businessId, author, createdAt, text]
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            Optimistic-lock version of the comment: it increments on every text replacement.
+            A client editing an existing comment sends it back as `expectedVersion`; a PUT
+            whose `expectedVersion` does not match the stored version fails with 409 1049
+            instead of overwriting silently.
+          example: 0
+      required: [id, worklogId, businessId, author, createdAt, text, version]
 
     ManagerWorklogCommentUpsertDTO:
       type: object
@@ -448,6 +458,17 @@ components:
           maxLength: 500
           description: New comment text, non-blank; stored trimmed.
           example: "Confirmado con el cliente: entrada real 9:05"
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            Current `version` of the comment, for optimistic locking when editing an
+            existing comment: two managers writing at once without it could overwrite
+            silently. Omit it on the first write (when no comment exists yet); if the
+            stored comment is newer than `expectedVersion`, the PUT fails with 409 1049
+            and the caller re-reads and retries.
+          example: 0
       required: [text]
 
     WorkLogResponseDTO:
