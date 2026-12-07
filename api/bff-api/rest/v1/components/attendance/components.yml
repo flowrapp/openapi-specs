@@ -2204,6 +2204,19 @@ components:
           format: int64
           minimum: 0
           example: 300
+        unexplainedGapDetail:
+          description: >
+            Exact slices of this occurrence when `type` is UNEXPLAINED_GAP
+            (FLO-76), forwarded from the Main API `UnexplainedGapDetailDTO`;
+            null or absent for every other type and when the slices could not
+            be computed for this stored occurrence (historical incidents
+            stored before this detail, or a boundary no longer resolvable):
+            the app keeps the existing aggregate notice and never reconstructs
+            slices from `measuredSeconds`. Additive and optional: absent when
+            the server predates this field.
+          oneOf:
+            - $ref: "#/components/schemas/UnexplainedGapDetailDTO"
+            - type: "null"
         clockLink:
           description: >
             Optional and unambiguous link from this incident to the clock end it
@@ -2674,3 +2687,78 @@ components:
         values may be added; clients must tolerate unknown values.
       enum: [INSIDE, OUTSIDE, NO_LOCATION]
       example: INSIDE
+
+    UnexplainedGapSliceDTO:
+      type: object
+      description: >
+        One exact slice of an UNEXPLAINED_GAP incident (FLO-76), forwarded from
+        the Main API `UnexplainedGapDetailDTO`: the seconds between two
+        consecutive clock ends (not REJECTED, not an open AUTOMATIC_CLOSE
+        provisional close) that lie between the exit of one worklog and the
+        entry of the next, minus the planned gap between split-shift segments.
+        The incident still opens only when the sum over the slices exceeds the
+        exit tolerance; no per-slice threshold exists, so a slice shows even
+        when its own duration does not.
+      properties:
+        fromWorklogId:
+          type: [integer, "null"]
+          format: int64
+          minimum: 1
+          description: >
+            Worklog whose exit opens the slice; null on a planned boundary or a
+            historical pair no longer resolvable to stored worklogs.
+          example: 3051
+        toWorklogId:
+          type: [integer, "null"]
+          format: int64
+          minimum: 1
+          description: Worklog whose entry closes the slice; null under the same conditions as `fromWorklogId`.
+          example: 3052
+        from:
+          type: string
+          format: date-time
+          description: Instant the slice opens (the exit clock-out, or the planned boundary).
+          example: "2026-10-30T14:03:00+01:00"
+        to:
+          type: string
+          format: date-time
+          description: Instant the slice closes (the next entry clock-in, or the planned boundary). After `from`.
+          example: "2026-10-30T15:22:00+01:00"
+        durationSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Gross slice seconds, `from` to `to`, before subtracting planned gap.
+          example: 4740
+        plannedBreakSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Planned gap between split-shift segments subtracted from this slice pair (0 on a continuous shift).
+          example: 3600
+      required: [fromWorklogId, toWorklogId, from, to, durationSeconds, plannedBreakSeconds]
+
+    UnexplainedGapDetailDTO:
+      type: object
+      description: >
+        Exact slices behind one UNEXPLAINED_GAP incident of the attendance
+        detail, forwarded from the Main API. `slices` empty and `totalSeconds`
+        null mean the exact slices could not be computed for this stored
+        occurrence (historical incidents stored before this detail, or a
+        boundary no longer resolvable): the app keeps the existing aggregate
+        notice and must not reconstruct slices from `measuredSeconds` nor link
+        this incident to a live calculation by a matching total. The
+        justification stays on the incident, never attributed to one slice.
+      properties:
+        slices:
+          type: array
+          description: Exact slices, ordered by `from`. Empty when not computable for this occurrence.
+          items:
+            $ref: "#/components/schemas/UnexplainedGapSliceDTO"
+        totalSeconds:
+          type: [integer, "null"]
+          format: int64
+          minimum: 0
+          description: The same stored figure `measuredSeconds` carries, repeated for a self-contained detail; null with empty slices.
+          example: 1140
+      required: [slices]

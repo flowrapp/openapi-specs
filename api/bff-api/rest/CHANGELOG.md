@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.133 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.136 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Exact slices of the unexplained gap (FLO-76).
+
+### Added
+
+- Optional `unexplainedGapDetail` (`UnexplainedGapDetailDTO` or `null`) on `AttendanceIncidentDTO` (the incidents of the attendance detail shapes), forwarded from the Main API. It carries `slices` — `UnexplainedGapSliceDTO` per worklog pair, ordered by `from`, each with `fromWorklogId`/`toWorklogId` (nullable: planned boundary or a historical pair no longer resolvable), `from`, `to` (the response time when the boundary worklog is open), `durationSeconds` (gross, before planned-gap subtraction) and `plannedBreakSeconds` (the planned split-shift gap subtracted for the pair, 0 on a continuous shift) — and `totalSeconds` (the same stored figure `measuredSeconds` carries; null with empty slices).
+- Semantics: same source and rule as the incident — no per-slice threshold, a slice shows even when its own duration does not exceed the exit tolerance; the planned split-shift gap stays the only subtraction. Empty `slices` = not computable for this stored occurrence (historical incidents stored before this detail, or a boundary no longer resolvable): the app keeps the existing aggregate notice and never reconstructs slices from `measuredSeconds`, nor links this incident to a live calculation by a matching total. A marked (open) incident keeps its stored evidence even when a later live calculation would not reopen it; a resolved incident keeps the slices of its occurrence. The justification stays on the incident, never attributed to one slice.
+- Not added to `required`: clients generated from earlier versions keep working. No breaking change.
+
+Spec only. Depends on Main API 0.0.134 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Push-notification preferences per user and business, owner/manager side (FLO-72).
+
 ## 0.0.132 (proposal, pending approval)
 
 Spec only. Depends on Main API 0.0.135 (proposal, no Main change needed). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Clock link of temporal attendance incidents (FLO-74).

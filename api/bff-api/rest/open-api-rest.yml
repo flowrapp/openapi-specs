@@ -463,6 +463,8 @@ components:
       $ref: "v1/components/liveClock/components.yml#/components/schemas/LiveClockState"
     ClockGeofenceOutcome:
       $ref: "v1/components/attendance/components.yml#/components/schemas/ClockGeofenceOutcomeDTO"
+    UnexplainedGapDetail:
+      $ref: "v1/components/attendance/components.yml#/components/schemas/UnexplainedGapDetailDTO"
     SyncReadyEvent:
       $ref: "v1/components/realtime/components.yml#/components/schemas/SyncReadyEvent"
     ManagerAttendanceTolerances:

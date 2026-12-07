@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.0.135 (proposal, pending approval)
+## 0.0.136 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Unexplained-gap exact slices (FLO-76). Coordinate with BFF API 0.0.133 (proposal).
+
+### Added
+
+- `UnexplainedGapSliceDTO`: one exact slice of an UNEXPLAINED_GAP occurrence — `fromWorklogId`/`toWorklogId` (nullable: planned boundary, or a historical pair no longer resolvable to stored worklogs), `from`, `to` (the response time when the boundary worklog is open), `durationSeconds` (gross `from`→`to`), `plannedBreakSeconds` (the planned gap subtracted for that pair; 0 on a continuous shift).
+- `UnexplainedGapDetailDTO`: `slices` (per worklog pair, ordered by `from`) and `totalSeconds` (the same stored figure `evidence.measuredSeconds` carries; null with empty slices).
+- Optional `unexplainedGapDetail` (`UnexplainedGapDetailDTO` or `null`) on `AttendanceIncidentDTO`, set only on UNEXPLAINED_GAP occurrences.
+
+### Semantics
+
+- Same source and rule as the incident: the incident still opens only when the sum of the pair contributions exceeds the exit tolerance; no new per-slice threshold, so a slice shows even when its own duration does not. The only subtraction remains the planned gap of split-shift segments.
+- Empty `slices` (and null `totalSeconds`) mean the exact slices could not be computed for this stored occurrence — historical incidents stored before this detail, or a boundary no longer resolvable to stored worklogs. Consumers keep the existing aggregate notice and never reconstruct slices from `measuredSeconds`, nor link this incident to a live calculation by a matching total.
+- The slices describe the evaluation that produced this occurrence: a marked (open) incident keeps its stored evidence even when a later live calculation would not reopen it; a resolved incident keeps the slices of its occurrence. The employee justification stays on the incident, never attributed to one slice.
+- Not added to `required`: clients generated from earlier versions keep working.
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Per-clock origin and geofence outcome on worklogs (FLO-73). Coordinate with BFF API 0.0.131 (proposal).
 
@@ -23,6 +38,29 @@ Spec only. No repository tag is created by this change. `info.version` stays `0.
 ### Out of scope of this version
 
 - The worker-side toggles (`shiftReminders`, `geofenceAlerts`) and their endpoints are intentionally not part of this change: global worker preferences move to a separate issue so they are not mixed with the per-business manager table.
+
+  # Unexplained gap detail (FLO-76)
+  AttendanceIncidentEvidenceDTO (UNEXPLAINED_GAP occurrences):
+  - Optional `unexplainedGapDetail` (`UnexplainedGapDetailDTO` or null):
+    `slices` (`UnexplainedGapSliceDTO`, ordered by `from`) — each carries
+    `fromWorklogId`/`toWorklogId` (nullable: planned boundary or unresolvable
+    historical pair), `from`, `to` (response time when the boundary worklog is
+    open), `durationSeconds` (gross, before planned-gap subtraction) and
+    `plannedBreakSeconds` (planned gap subtracted for the pair; 0 on a
+    continuous shift) — and `totalSeconds` (the same stored figure as
+    `evidence.measuredSeconds`, null with empty slices).
+  - Same source and rule as the incident: no new threshold per slice, a slice
+    shows even when its own duration does not exceed the exit tolerance; the
+    planned gap of split shifts is the only subtraction.
+  - Empty `slices` = not computable for this stored occurrence (historical
+    incidents stored before this detail, or a boundary no longer resolvable):
+    the consumer keeps the aggregate notice and never reconstructs slices from
+    `measuredSeconds`, nor links this incident to a live calculation by a
+    matching total. Justification stays on the incident, never on a slice. A
+    marked incident keeps its stored evidence even when a later live
+    calculation would not open it; a resolved one keeps the slices of its
+    occurrence. Optional and additive: absent when the server predates this
+    field.
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Attendance tolerances per direction (FLO-71). Coordinate with BFF API 0.0.128 (proposal).
 
