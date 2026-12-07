@@ -400,13 +400,19 @@ components:
           $ref: '#/components/schemas/AttendanceIncidentEvidenceDTO'
         unexplainedGapDetail:
           description: >
-            Exact slices of this occurrence when the type is UNEXPLAINED_GAP
-            (FLO-76), computed from the same source and rule as the incident.
-            Null when the type is not UNEXPLAINED_GAP or the slices could not
-            be computed for this stored occurrence (historical incidents stored
-            before this detail): the consumer keeps the existing aggregate
-            notice and never reconstructs slices from `measuredSeconds`.
-            Optional and additive: absent when the server predates this field.
+            Exact net slices of this occurrence when the type is
+            UNEXPLAINED_GAP (FLO-76), computed from the same source and rule
+            as the incident. Set only for that type; null for every other
+            type, and null when the slices could not be computed for this
+            stored occurrence (historical incidents stored before this
+            detail, a purged match, or a boundary no longer resolvable): the
+            consumer keeps the existing aggregate notice exactly as before
+            and never reconstructs slices from `measuredSeconds`, nor links
+            this occurrence to a live projection by a matching total. The
+            demonstrated anchor of a slice set is this occurrence's own
+            attendance match and the worklogs this same response covers.
+            Optional and additive: absent when the server predates this
+            field.
           oneOf:
             - $ref: '#/components/schemas/UnexplainedGapDetailDTO'
             - type: 'null'
@@ -1120,84 +1126,83 @@ components:
     UnexplainedGapSliceDTO:
       type: object
       description: >
-        One exact slice of an UNEXPLAINED_GAP incident (FLO-76), computed from
-        the same source and rule as the incident: the seconds between two
-        consecutive clock ends (not REJECTED, not an open AUTOMATIC_CLOSE
-        provisional close) that sit between the exit of one worklog and the
-        entry of the next, minus the planned gap between split-shift segments.
-        Never recomputed against a different threshold: the incident still
-        opens only when the sum exceeds the exit tolerance, and a slice shows
-        even when its own duration does not. plannedBreakSeconds is the planned
-        gap subtracted for this slice pair (zero on a continuous shift). An
-        open worklog at the boundary is projected to the response time: the
-        slice's end is the response time, and the slice disappears or changes
-        when the worklog closes and the incident re-evaluates.
+        One exact, self-placed slice of an UNEXPLAINED_GAP incident (FLO-76),
+        computed from the same source and rule as the incident: the seconds
+        between two consecutive clock ends of non-rejected worklogs (an open
+        AUTOMATIC_CLOSE does not contribute an inner boundary). Every slice is
+        net: a planned split-shift gap is EXCLUDED from the slices, so a worklog
+        pair exiting 11:00 and re-entering 11:40 with a planned 11:10-11:30 gap
+        yields the two slices 11:00-11:10 and 11:30-11:40, placed directly on
+        the timeline. The sum of `durationSeconds` equals the stored
+        `measuredSeconds`; the incident still opens only when that sum exceeds
+        the exit tolerance, and there is no per-slice threshold, so a slice
+        shows even when its own duration does not. An open worklog at the
+        boundary is projected to the response time: the slice ends there and
+        changes when the worklog closes and the incident re-evaluates.
       properties:
         fromWorklogId:
           type: [integer, 'null']
           format: int64
           minimum: 1
           description: >
-            Worklog whose exit opens the slice. Null when the boundary is the
-            planned end of a segment or a historical pair that cannot be
-            resolved to a stored worklog.
+            Worklog whose exit opens the slice (the same worklog may open
+            several slices when a planned gap sits between its exit and the
+            next entry). Null when this edge is a planned split-shift gap
+            boundary, or a historical pair that cannot be resolved to a stored
+            worklog.
           example: 3051
         toWorklogId:
           type: [integer, 'null']
           format: int64
           minimum: 1
           description: >
-            Worklog whose entry closes the slice. Null on the same conditions
-            as `fromWorklogId`.
+            Worklog whose entry closes the slice. Null when this edge is a
+            planned split-shift gap boundary, or a historical pair that cannot
+            be resolved to a stored worklog. On the example pair above, the
+            first slice has `toWorklogId` null (planned boundary) and the
+            second `fromWorklogId` null.
           example: 3052
         from:
           type: string
           format: date-time
-          description: Instant the slice opens (the exit clock-out, or the planned boundary).
-          example: "2026-10-30T14:03:00+01:00"
+          description: Instant the slice opens (the exit clock-out, or the planned gap edge).
+          example: "2026-10-30T11:00:00+01:00"
         to:
           type: string
           format: date-time
-          description: Instant the slice closes (the next entry clock-in, or the planned boundary). After `from`.
-          example: "2026-10-30T15:22:00+01:00"
+          description: Instant the slice closes (the next entry clock-in, or the planned gap edge). After `from`.
+          example: "2026-10-30T11:10:00+01:00"
         durationSeconds:
           type: integer
           format: int64
           minimum: 0
-          description: Gross slice seconds, `from` to `to`, before subtracting planned gap.
-          example: 4740
-        plannedBreakSeconds:
-          type: integer
-          format: int64
-          minimum: 0
-          description: Planned gap between split-shift segments subtracted from this slice pair (0 on a continuous shift).
-          example: 3600
-      required: [fromWorklogId, toWorklogId, from, to, durationSeconds, plannedBreakSeconds]
+          description: Exact net seconds of this slice, `to` minus `from`. A planned split-shift gap is never inside a slice.
+          example: 600
+      required: [fromWorklogId, toWorklogId, from, to, durationSeconds]
 
     UnexplainedGapDetailDTO:
       type: object
       description: >
-        Exact slices behind one UNEXPLAINED_GAP incident, computed live from
-        the same source as the incident (FLO-76). The slices are those of the
-        evaluation that produced this occurrence of the incident; a marked
-        incident keeps its stored evidence even when a later live calculation
-        would not open it again, and a resolved incident keeps the slices of
-        its occurrence. `slices` empty and `totalSeconds` null mean the exact
-        slices could not be computed for this stored occurrence (typically
-        historical incidents stored before this detail existed, or a boundary
-        the batch can no longer resolve to stored worklogs): the consumer keeps
-        the existing aggregate notice and must not reconstruct slices from
-        `measuredSeconds` nor link this incident to a live calculation by a
-        matching total. One slice belongs to one worklog pair; a match
-        anchoring several incidents keeps every incident with its own slices.
-        The employee justification stays on the incident, never on a slice.
+        Exact net slices behind one UNEXPLAINED_GAP incident occurrence,
+        computed from the same source as the incident (FLO-76). The only
+        demonstrated anchor of this occurrence is its own attendance match
+        (`attendanceMatchId`) and, through it, the worklogs this response
+        covers; the slices describe that stored occurrence, never a live
+        projection linked by a matching total. `slices` empty and
+        `totalSeconds` null mean the exact slices could not be computed for
+        this occurrence (historical incidents stored before this detail, a
+        purged match, or a boundary no longer resolvable to stored worklogs):
+        the consumer keeps the existing aggregate notice exactly as before and
+        must not reconstruct slices from `measuredSeconds`. The employee
+        justification stays on the incident, never on a slice.
       properties:
         slices:
           type: array
           description: >
-            Exact slices, ordered by `from`. Discontinuous pairs (a shift with
-            several gaps) produce several slices; they stand on their own, each
-            with its from/to/duration. Empty means not computable for this
+            Exact net slices, ordered by `from`. Discontinuous pairs (a shift
+            with several gaps) produce several slices; each stands on its own
+            with absolute from/to, so the app places each directly without
+            reconstructing anything. Empty means not computable for this
             occurrence.
           items:
             $ref: '#/components/schemas/UnexplainedGapSliceDTO'
@@ -1206,8 +1211,21 @@ components:
           format: int64
           minimum: 0
           description: >
-            Sum of the stored measuredSeconds of this occurrence: the same
-            figure `evidence.measuredSeconds` carries, repeated here for a
-            self-contained detail. Null with an empty `slices` list.
-          example: 1140
+            Sum of the slices' `durationSeconds`: the same figure
+            `evidence.measuredSeconds` carries, repeated for a self-contained
+            detail. Null with an empty `slices` list.
+          example: 1200
       required: [slices]
+      example:
+        slices:
+          - fromWorklogId: 3051
+            toWorklogId: null
+            from: "2026-10-30T11:00:00+01:00"
+            to: "2026-10-30T11:10:00+01:00"
+            durationSeconds: 600
+          - fromWorklogId: null
+            toWorklogId: 3052
+            from: "2026-10-30T11:30:00+01:00"
+            to: "2026-10-30T11:40:00+01:00"
+            durationSeconds: 600
+        totalSeconds: 1200

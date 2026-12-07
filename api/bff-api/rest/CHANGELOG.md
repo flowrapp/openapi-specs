@@ -2,13 +2,20 @@
 
 ## 0.0.133 (proposal, pending approval)
 
-Spec only. Depends on Main API 0.0.136 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Exact slices of the unexplained gap (FLO-76).
+Spec only. Depends on Main API 0.0.136 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Exact net slices of the unexplained gap (FLO-76).
 
 ### Added
 
-- Optional `unexplainedGapDetail` (`UnexplainedGapDetailDTO` or `null`) on `AttendanceIncidentDTO` (the incidents of the attendance detail shapes), forwarded from the Main API. It carries `slices` — `UnexplainedGapSliceDTO` per worklog pair, ordered by `from`, each with `fromWorklogId`/`toWorklogId` (nullable: planned boundary or a historical pair no longer resolvable), `from`, `to` (the response time when the boundary worklog is open), `durationSeconds` (gross, before planned-gap subtraction) and `plannedBreakSeconds` (the planned split-shift gap subtracted for the pair, 0 on a continuous shift) — and `totalSeconds` (the same stored figure `measuredSeconds` carries; null with empty slices).
-- Semantics: same source and rule as the incident — no per-slice threshold, a slice shows even when its own duration does not exceed the exit tolerance; the planned split-shift gap stays the only subtraction. Empty `slices` = not computable for this stored occurrence (historical incidents stored before this detail, or a boundary no longer resolvable): the app keeps the existing aggregate notice and never reconstructs slices from `measuredSeconds`, nor links this incident to a live calculation by a matching total. A marked (open) incident keeps its stored evidence even when a later live calculation would not reopen it; a resolved incident keeps the slices of its occurrence. The justification stays on the incident, never attributed to one slice.
-- Not added to `required`: clients generated from earlier versions keep working. No breaking change.
+- Optional `unexplainedGapDetail` (`UnexplainedGapDetailDTO` or `null`) on `AttendanceIncidentDTO` (the incidents of the attendance detail shapes), forwarded from the Main API. `slices` is a list of **net** `UnexplainedGapSliceDTO`, one per piece between consecutive clock ends: a pair exiting 11:00 and re-entering 11:40 with a planned 11:10–11:30 gap yields exactly the two slices 11:00–11:10 and 11:30–11:40, each with absolute `from`/`to`, net `durationSeconds`, and `fromWorklogId`/`toWorklogId` (nullable only on a planned-gap boundary or a historical pair no longer resolvable). The app places each slice directly — no reconstruction from totals, and a planned split-shift gap is never inside a slice. `totalSeconds` is the sum of the slices (the same figure `measuredSeconds` carries; null with empty slices). `detail.example` in the components shows the full response.
+
+### Semantics
+
+- Same source and rule as the incident: no per-slice threshold — a slice shows even when its own duration does not exceed the exit tolerance; the planned split-shift gap stays the only subtraction.
+- **Anchoring**: the demonstrated anchor is the incident's own occurrence (`attendanceMatchId` and the worklogs the same response covers). A live projection is never linked by a matching total and never replaces stored evidence. When the occurrence cannot be demonstrated (historical incidents stored before this detail, a purged match, or an unresolvable boundary), the explicit fallback is `slices: []` + `totalSeconds: null`: keep the existing aggregate notice exactly as before, without reconstructing slices from `measuredSeconds`.
+- Open boundaries project the slice end to the response time; it changes when the boundary worklog closes and the incident re-evaluates.
+- Marked and resolved incidents keep their stored occurrence semantics; the justification stays on the incident, never attributed to one slice.
+- **Persistence**: the contract requires none — the same source that opens the incident yields its slices in the same read. If a marked occurrence must keep its stored slices across source changes the live computation can no longer reproduce, that would be a backend-only decision; this contract already degrades correctly (empty slices → aggregate notice) without migration.
+- Not in `required`: clients generated from earlier versions keep working.
 
 Spec only. Depends on Main API 0.0.134 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Push-notification preferences per user and business, owner/manager side (FLO-72).
 

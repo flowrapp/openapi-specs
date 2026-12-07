@@ -2,20 +2,21 @@
 
 ## 0.0.136 (proposal, pending approval)
 
-Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Unexplained-gap exact slices (FLO-76). Coordinate with BFF API 0.0.133 (proposal).
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Unexplained-gap exact net slices (FLO-76). Coordinate with BFF API 0.0.133 (proposal).
 
 ### Added
 
-- `UnexplainedGapSliceDTO`: one exact slice of an UNEXPLAINED_GAP occurrence — `fromWorklogId`/`toWorklogId` (nullable: planned boundary, or a historical pair no longer resolvable to stored worklogs), `from`, `to` (the response time when the boundary worklog is open), `durationSeconds` (gross `from`→`to`), `plannedBreakSeconds` (the planned gap subtracted for that pair; 0 on a continuous shift).
-- `UnexplainedGapDetailDTO`: `slices` (per worklog pair, ordered by `from`) and `totalSeconds` (the same stored figure `evidence.measuredSeconds` carries; null with empty slices).
+- `UnexplainedGapSliceDTO`: one exact, self-placed **net** slice of an UNEXPLAINED_GAP occurrence — `fromWorklogId` / `toWorklogId` (nullable only when that edge is a planned split-shift gap boundary or a historical pair no longer resolvable to stored worklogs), absolute `from` / `to`, and net `durationSeconds`. A planned split-shift gap is **excluded** from the slices: a pair exiting 11:00 and re-entering 11:40 with a planned 11:10–11:30 gap yields exactly the two slices 11:00–11:10 and 11:30–11:40 (the first with `toWorklogId` null, the second with `fromWorklogId` null) — the app places each directly, without reconstruction. `detail.example` in the spec shows the same response.
+- `UnexplainedGapDetailDTO`: `slices` (ordered by `from`) and `totalSeconds` (sum of the slices; the same stored figure `evidence.measuredSeconds` carries; null with empty slices).
 - Optional `unexplainedGapDetail` (`UnexplainedGapDetailDTO` or `null`) on `AttendanceIncidentDTO`, set only on UNEXPLAINED_GAP occurrences.
 
 ### Semantics
 
-- Same source and rule as the incident: the incident still opens only when the sum of the pair contributions exceeds the exit tolerance; no new per-slice threshold, so a slice shows even when its own duration does not. The only subtraction remains the planned gap of split-shift segments.
-- Empty `slices` (and null `totalSeconds`) mean the exact slices could not be computed for this stored occurrence — historical incidents stored before this detail, or a boundary no longer resolvable to stored worklogs. Consumers keep the existing aggregate notice and never reconstruct slices from `measuredSeconds`, nor link this incident to a live calculation by a matching total.
-- The slices describe the evaluation that produced this occurrence: a marked (open) incident keeps its stored evidence even when a later live calculation would not reopen it; a resolved incident keeps the slices of its occurrence. The employee justification stays on the incident, never attributed to one slice.
-- Not added to `required`: clients generated from earlier versions keep working.
+- Same source and rule as the incident: the incident still opens only when the sum of the net slices exceeds the exit tolerance; no per-slice threshold — a slice shows even when its own duration does not; the planned split-shift gap stays the only subtraction (never a continuous-shift break).
+- **Anchoring rule (single, implementable)**: the demonstrated anchor of a slice set is its own occurrence — the `attendanceMatchId` of the incident and the worklogs this same response covers. A live projection of the gap is never linked to a stored incident by a matching total, and never replaces the stored evidence of a marked or resolved incident. When the occurrence cannot be demonstrated, the contract falls back explicitly: `slices` empty + `totalSeconds` null (historical incidents stored before this detail, a purged match, or a boundary no longer resolvable to stored worklogs); the consumer keeps the existing aggregate notice exactly as before, without reconstructing slices from `measuredSeconds`.
+- **Open boundaries**: a slice ending at an open worklog is projected to the response time; it changes when the worklog closes and the incident re-evaluates.
+- **Persistence**: routine occurrences need no persistence — the same source that opens the incident yields its slices in the same read. The contract does not require persisting slices; only if the product later demands that stored slices survive source changes the live computation can no longer reproduce would persistence be needed, and even then the explicit fallback (empty slices, keep the aggregate notice) keeps consumers correct without any migration.
+- Descriptions and `required` are unchanged elsewhere; nothing is added to `required`, so clients generated from earlier versions keep working.
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Per-clock origin and geofence outcome on worklogs (FLO-73). Coordinate with BFF API 0.0.131 (proposal).
 
