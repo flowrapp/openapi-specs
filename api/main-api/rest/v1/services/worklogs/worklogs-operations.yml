@@ -744,11 +744,17 @@ worklogs:
     put:
       summary: Correct a business worklog
       description: >
-        Allows the owner of the route business to correct a worker worklog. A non-blank
-        reason is required. Successful management corrections are approved immediately; changed
-        punch origins become ADMIN while unchanged origins are preserved. This is the correction
-        route for attendance. Incident reconciliation runs synchronously in this request. Incidents
-        no longer produced by the corrected data resolve as CORRECTED, or NO_LONGER_APPLICABLE when
+        Allows the owner of the route business to correct a worker worklog. Since Main API 0.0.138
+        the reason is OPTIONAL (FLO-79): the responsible may correct the times without writing
+        anything, and a present reason must stay non-blank (400 1068 otherwise). An omitted reason
+        is stored as no reason: the history change keeps its author, occurredAt and old/new times
+        with `reason: null`, and the incidents closed by this correction resolve as CORRECTED
+        without a reason — a reason is never invented; the separate manager comment of the worklog
+        (v1.0.53) stays the place for context. Successful management corrections are approved
+        immediately; changed punch origins become ADMIN while unchanged origins are preserved.
+        This is the correction route for attendance. Incident reconciliation runs synchronously
+        in this request. Incidents no longer produced by the corrected data resolve as CORRECTED,
+        or NO_LONGER_APPLICABLE when
         that incident type does not admit CORRECTED; OUTSIDE_GEOFENCE resolves as CORRECTED.
         Remaining or newly produced temporal incidents (EARLY_ENTRY, LATE_ENTRY, EARLY_EXIT,
         LATE_EXIT, UNEXPLAINED_GAP) resolve as ACCEPTED by the correcting owner with this reason,
@@ -781,11 +787,11 @@ worklogs:
             format: int64
       requestBody:
         required: true
-        description: Corrected worklog values and mandatory reason
+        description: Corrected worklog values and an optional reason, FLO-79 correct without writing one
         content:
           application/json:
             schema:
-              $ref: '../../components/worklogs/components.yml#/components/schemas/WorklogCorrectionRequestDTO'
+              $ref: '../../components/worklogs/components.yml#/components/schemas/ManagementWorklogCorrectionRequestDTO'
       responses:
         '200':
           description: Worklog corrected and approved successfully
@@ -794,7 +800,9 @@ worklogs:
               schema:
                 $ref: '../../components/worklogs/components.yml#/components/schemas/WorkLogResponseDTO'
         '400':
-          description: Correction or reason is invalid
+          description: >
+            Correction or reason is invalid: an invalid worklog field, or a PRESENT `reason`
+            that is blank or over 500 characters (1068). An omitted `reason` is valid
           content:
             application/problem+json:
               schema:

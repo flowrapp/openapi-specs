@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.135 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.138 (proposal). No repository tag is created by this change until approved. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Optional reason in the manager time correction (FLO-79).
+
+### Changed
+
+- `AttendanceWorklogCorrectionRequestDTO`: the `reason` leaves `required` (stays validated as before when present). The management-correction POSTs of the attendance detail — `POST /api/v1/businesses/{businessId}/attendance/shifts/{scheduledShiftId}/correction` (`correctAttendanceShiftWorklog`) and `POST /api/v1/businesses/{businessId}/attendance/matches/{attendanceMatchId}/correction` (`correctAttendanceMatchWorklog`) — accept a correction without a reason: the BFF forwards the absence to the Main API (no reason is invented, none stored), and the refreshed `AttendanceDetailDTO` shows the change in `clockIns[].changes` with `author`, `occurredAt` and old/new times and `reason: null`.
+- A present `reason` must stay non-blank and at most 500 characters: blank or overlong still answers 400 1068 (`WORKLOG_CORRECTION_REASON_REQUIRED`) from the BFF before calling the Main API. Old clients that always send a valid reason are unaffected.
+- Unchanged on purpose: the rejections (`rejectAttendanceShiftWorklog`, `rejectAttendanceMatchWorklog`), the break corrections and voids and the no-show acknowledgement keep the mandatory reason; the worker's self-correction is not reachable from the BFF and keeps its mandatory reason in the Main API. The independent manager comment (v1.0.53) is the separate option to add context.
+
 ## 0.0.134 (proposal, pending approval)
 
 Spec only. Depends on Main API 0.0.137 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Manager comment on a worklog plus neutral per-clock location labels (FLO-77).

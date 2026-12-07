@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.138 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change until approved. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Optional reason for the management time correction (FLO-79).
+
+### Changed
+
+- `PUT /api/v1/businesses/{businessId}/worklogs/{worklogId}/correction` (`correctBusinessWorklog`) now takes `ManagementWorklogCorrectionRequestDTO`: the same shape as `WorklogCorrectionRequestDTO` with the `reason` OPTIONAL (removal from `required` of a request body, a relaxation, no breaking change). A present `reason` keeps its rules — non-blank, at most 500 characters, stored verbatim — and a blank or overlong present reason stays 400 1068 (`WORKLOG_CORRECTION_REASON_REQUIRED`). An omitted `reason` is stored as no reason: the history change keeps author, `occurredAt` and old/new times with `reason: null` (the DTOs already type `reason` as `[string, 'null']`, so no consumer change), and the incidents this correction closes resolve as CORRECTED without a reason. Reasons of historical corrections stay intact (append-only history, no backfill).
+
+### Unchanged
+
+- The worker's own correction `PUT /api/v1/worklogs/{worklogId}/correction` (`worker-correction`) keeps `WorklogCorrectionRequestDTO` with the mandatory reason: self-corrections without a reason are out of scope and stay forbidden pending product confirmation.
+- The rejection (`POST /api/v1/businesses/{businessId}/worklogs/{worklogId}/reject`), the break corrections and voids, and the no-show acknowledgement keep their mandatory reasons.
+- Backend requirement (implementation, not this contract): migration V86 relaxes the V57 `worklog_changes_author_check` to admit a CORRECTED change with author and null reason; every other user action keeps requiring the reason. The incident tables need no migration (`attendance_incidents.reason` is already nullable with a length-only check).
+
 ## 0.0.137 (proposal, pending approval)
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Manager comment on a worklog plus neutral per-clock location labels (FLO-77). Coordinate with BFF API 0.0.134 (proposal).
