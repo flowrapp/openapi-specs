@@ -498,6 +498,8 @@ components:
       $ref: "v1/components/liveClock/components.yml#/components/schemas/LiveClockState"
     ClockGeofenceOutcome:
       $ref: "v1/components/attendance/components.yml#/components/schemas/ClockGeofenceOutcomeDTO"
+    UnexplainedGapDetail:
+      $ref: "v1/components/attendance/components.yml#/components/schemas/UnexplainedGapDetailDTO"
     AttendanceMatch:
       $ref: "v1/components/attendance/components.yml#/components/schemas/Atten\
         danceMatchDTO"

@@ -2204,6 +2204,22 @@ components:
           format: int64
           minimum: 0
           example: 300
+        unexplainedGapDetail:
+          description: >
+            Exact net slices of this occurrence when `type` is UNEXPLAINED_GAP
+            (FLO-76), forwarded from the Main API `UnexplainedGapDetailDTO`;
+            null or absent for every other type and when the slices could not
+            be computed for this stored occurrence (historical incidents
+            stored before this detail, a purged match, or a boundary no
+            longer resolvable): the app keeps the existing aggregate notice
+            exactly as before and never reconstructs slices from
+            `measuredSeconds`. The demonstrated anchor is the incident's own
+            occurrence (its match and the worklogs of this response); a live
+            projection is never linked by a matching total. Additive and
+            optional: absent when the server predates this field.
+          oneOf:
+            - $ref: "#/components/schemas/UnexplainedGapDetailDTO"
+            - type: "null"
         clockLink:
           description: >
             Optional and unambiguous link from this incident to the clock end it
@@ -2674,3 +2690,92 @@ components:
         values may be added; clients must tolerate unknown values.
       enum: [INSIDE, OUTSIDE, NO_LOCATION]
       example: INSIDE
+
+    UnexplainedGapSliceDTO:
+      type: object
+      description: >
+        One exact, self-placed **net** slice of an UNEXPLAINED_GAP incident
+        (FLO-76), forwarded from the Main API: the seconds between two
+        consecutive clock ends of non-rejected worklogs, EXCLUDING any planned
+        split-shift gap. A worklog pair exiting 11:00 and re-entering 11:40
+        with a planned 11:10-11:30 gap yields the two slices 11:00-11:10 and
+        11:30-11:40, each placed directly on the timeline: no reconstruction
+        in the app. The sum of `durationSeconds` equals the incident's stored
+        `measuredSeconds`; there is no per-slice threshold.
+      properties:
+        fromWorklogId:
+          type: [integer, "null"]
+          format: int64
+          minimum: 1
+          description: >
+            Worklog whose exit opens the slice. Null when that edge is a
+            planned split-shift gap boundary, or a historical pair no longer
+            resolvable to stored worklogs.
+          example: 3051
+        toWorklogId:
+          type: [integer, "null"]
+          format: int64
+          minimum: 1
+          description: >
+            Worklog whose entry closes the slice. Null under the same
+            conditions as `fromWorklogId`, mirroring the other edge.
+          example: 3052
+        from:
+          type: string
+          format: date-time
+          description: Instant the slice opens (the exit clock-out, or the planned gap edge).
+          example: "2026-10-30T11:00:00+01:00"
+        to:
+          type: string
+          format: date-time
+          description: Instant the slice closes (the next entry clock-in, or the planned gap edge). After `from`.
+          example: "2026-10-30T11:10:00+01:00"
+        durationSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Exact net seconds of this slice, `to` minus `from`. A planned split-shift gap is never inside a slice.
+          example: 600
+      required: [fromWorklogId, toWorklogId, from, to, durationSeconds]
+
+    UnexplainedGapDetailDTO:
+      type: object
+      description: >
+        Exact net slices behind one UNEXPLAINED_GAP incident of the attendance
+        detail, forwarded from the Main API. The demonstrated anchor of the
+        slices is the incident's own occurrence (its `attendanceMatchId` and
+        the worklogs this same response covers); a live projection is never
+        linked to a stored incident by a matching total, and never replaces
+        the stored evidence of a marked or resolved incident. `slices` empty
+        and `totalSeconds` null mean the exact slices could not be computed
+        for this occurrence (historical incidents stored before this detail,
+        a purged match, or a boundary no longer resolvable): the app keeps the
+        existing aggregate notice exactly as before and never reconstructs
+        slices from `measuredSeconds`. The justification stays on the
+        incident, never on a slice.
+      properties:
+        slices:
+          type: array
+          description: Exact net slices, ordered by `from`. Empty when not computable for this occurrence.
+          items:
+            $ref: "#/components/schemas/UnexplainedGapSliceDTO"
+        totalSeconds:
+          type: [integer, "null"]
+          format: int64
+          minimum: 0
+          description: Sum of the slices' `durationSeconds` (the same figure `measuredSeconds` carries); null with empty slices.
+          example: 1200
+      required: [slices]
+      example:
+        slices:
+          - fromWorklogId: 3051
+            toWorklogId: null
+            from: "2026-10-30T11:00:00+01:00"
+            to: "2026-10-30T11:10:00+01:00"
+            durationSeconds: 600
+          - fromWorklogId: null
+            toWorklogId: 3052
+            from: "2026-10-30T11:30:00+01:00"
+            to: "2026-10-30T11:40:00+01:00"
+            durationSeconds: 600
+        totalSeconds: 1200
