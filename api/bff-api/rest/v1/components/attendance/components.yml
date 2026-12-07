@@ -2204,6 +2204,41 @@ components:
           format: int64
           minimum: 0
           example: 300
+        clockLink:
+          description: >
+            Optional and unambiguous link from this incident to the clock end it
+            refers to (FLO-74). Present only for EARLY_ENTRY, LATE_ENTRY,
+            EARLY_EXIT and LATE_EXIT: `worklogId` is the worklog the incident
+            was evaluated against (resolved by the BFF from the incident's
+            attendance match, never inferred from the incident type, its order
+            in the list or its duration) and `affectedEnd` is the clock end the
+            deviation applies to (entry for EARLY_ENTRY and LATE_ENTRY, exit
+            for EARLY_EXIT and LATE_EXIT), decided by the backend domain rule.
+            Every other incident type (UNEXPLAINED_GAP, UNSCHEDULED_WORK,
+            AMBIGUOUS_MATCH, NO_SHOW, AUTOMATIC_CLOSE, OUTSIDE_GEOFENCE) and an
+            incident whose match-to-worklog resolution is unavailable (e.g. a
+            purged match) carry no `clockLink`: the front shows the incident
+            without a clock anchor and must not pick a worklog by type, order
+            or duration. Optional and additive: absent when the server predates
+            this field.
+          oneOf:
+            - type: object
+              additionalProperties: false
+              properties:
+                worklogId:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  description: The worklog the incident was evaluated against.
+                  example: 3051
+                affectedEnd:
+                  type: string
+                  enum: [CLOCK_IN, CLOCK_OUT]
+                  description: Clock end the deviation applies to.
+                  example: CLOCK_IN
+              required: [worklogId, affectedEnd]
+            - type: "null"
+          example: {worklogId: 3051, affectedEnd: CLOCK_IN}
         justification:
           oneOf:
             - type: object
