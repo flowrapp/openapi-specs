@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.132 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.135 (proposal, no Main change needed). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Clock link of temporal attendance incidents (FLO-74).
+
+### Added
+
+- Optional `clockLink` on `AttendanceIncidentDTO` (the incidents of the attendance detail shapes): `null` or absent when the incident carries no clock anchor, otherwise an object with both fields required — `worklogId` (the worklog the incident was evaluated against, resolved by the BFF from the incident's attendance match: `AttendanceDetail.worklogOf(incident)`, never inferred from the type, the order or the duration) and `affectedEnd` (`CLOCK_IN` or `CLOCK_OUT`, the backend domain rule: entry for `EARLY_ENTRY`/`LATE_ENTRY`, exit for `EARLY_EXIT`/`LATE_EXIT`).
+- Present only for the four temporal entry/exit incidents, per the FLO-74 scope. Every other type and an incident whose match-to-worklog resolution is unavailable (e.g. a purged match) carry no link: the front shows it without a clock anchor and must not pick a worklog by type, order or duration. The incidents list itself is unchanged: same members, same order, same fields — the link is optional extra data.
+- Historical and unresolvable rows degrade to no link. No Main API, MIC or error-code change; no breaking change.
+
+Spec only. Depends on Main API 0.0.134 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Push-notification preferences per user and business, owner/manager side (FLO-72).
+
 ## 0.0.131 (proposal, pending approval)
 
 Spec only. Depends on Main API 0.0.135 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Origin and geofence location per clock end on the attendance detail (FLO-73).
