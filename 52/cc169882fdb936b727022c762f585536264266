@@ -1,0 +1,23 @@
+api/bff-api/rest/CHANGELOG.md
+  s_60648c647dde34::t_b6108e22f494a4 5,9-18
+api/bff-api/rest/v1/components/attendance/components.yml
+  s_60648c647dde34::t_75f596278ef888 2209,2213-2219,2697-2704,2711-2713,2719-2721,2726-2727,2731-2732,2737-2739,2744-2755,2759,2766-2767,2769-2781
+api/main-api/rest/CHANGELOG.md
+  s_60648c647dde34::t_7642ba3aa234a1 5,9-10,15-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "52cc169882fdb936b727022c762f585536264266",
+  "prompts": {},
+  "sessions": {
+    "s_60648c647dde34": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_db296f992ffeVoldqfkEIm5FVI",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
