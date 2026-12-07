@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.134 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.137 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Manager comment on a worklog plus neutral per-clock location labels (FLO-77).
+
+### Added
+
+- `PUT /api/v1/manager/businesses/{businessId}/worklogs/{worklogId}/manager-comment`, pass-through of the Main API: the only write of the comment, it creates it when the worklog has none and replaces its text otherwise (idempotent on the same text; original author and `createdAt` stay, `editedAt` marks the last edition). `ManagerWorklogCommentDTO` (id, `worklogId`, `businessId`, `author` with `userId`+`name`, `createdAt`, `editedAt` null while never edited, `text` 1–500) and `ManagerWorklogCommentUpsertDTO` mirror the Main API. It never touches the worker's `note`, hours or incidents; later corrections leave it intact. Requires an active membership (403 1015) and, on top of it, OWNER or `ATTENDANCE_MANAGE` (403 1020); the worker of the worklog receives 403 as well. Blank or overlong text is a plain 400. No dedicated GET and no DELETE: the frontend reads the comment inline in the GET of the attendance detail (single call) and corrects by editing the text.
+- `AttendanceDetailDTO.clockIns[]` of the existing GETs of the manager attendance detail — `GET /api/v1/businesses/{businessId}/attendance/shifts/{scheduledShiftId}` (`getAttendanceShiftDetail`), `GET /api/v1/businesses/{businessId}/attendance/matches/{attendanceMatchId}` (`getAttendanceMatchDetail`) and the shift operations that return the same `AttendanceDetailDTO` — gain two optional fields per clock, read in the same call with no extra request:
+  - Optional inline `managerComment` (`ManagerWorklogCommentDTO` or `null`): the comment next to each clock; `null` when the worklog has none. Only in the manager detail; the worker's views expose nothing about it.
+  - Optional `clockInLocation` / `clockOutLocation` (`ClockLocationLabelDTO`, `zoneId`+`zoneName` required when present, or `null`): the neutral, short name of the geofence zone the stored check evaluated for that clock end, shown as a pin plus a short name, never a map and never with coordinates. Absent or null means «ubicación no disponible» (no stored check, NO_LOCATION check, automatic clock, or pre-geofence-zone historical check); the INSIDE/OUTSIDE signal stays on the FLO-73 outcome fields. Not recomputed by later corrections.
+- `ManagerWorklogCommentDTO.version` (required) and an optional `expectedVersion` on the PUT body mirror the Main API: a PUT with a stale `expectedVersion` fails with 409 1049 and overwrites nothing.
+- Permission note: the write guard is OWNER or `ATTENDANCE_MANAGE` (the same permission the attendance detail writes already require), not `CLOCKING_SETTINGS_MANAGE`.
+- The `AttendanceShiftDetail` example shows the new fields on one clock-in.
+
 ## 0.0.133 (proposal, pending approval)
 
 Spec only. Depends on Main API 0.0.136 (proposal). No repository tag is created by this change. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Exact net slices of the unexplained gap (FLO-76).
@@ -45,7 +59,7 @@ Spec only. Depends on Main API 0.0.134 (proposal). No repository tag is created 
 
 ### Added
 
-- `getManagerNotificationPreferences` / `updateManagerNotificationPreferences` (`GET`/`PUT /api/v1/manager/businesses/{businessId}/settings/notification-preferences`): the owner/manager toggles `workerClockIn` and `workerClockOut` (default `false`, never sent to the user who clocked) and `attendanceIncidents`, `longOpenShifts`, `shiftChangeRequests`, `planningAlerts`, `teamInvitations` (default `true`). PUT is all-or-nothing (all seven keys mandatory). Each member edits only their own preferences: `CLOCKING_SETTINGS_MANAGE` is NOT required, an active membership is enough.
+- `getManagerNotificationPreferences` / `updateManagerNotificationPreferences` (`GET`/`PUT /api/v1/manager/businesses/{businessId}/settings/notification-preferences`): the owner/manager toggles `workerClockIn` and `workerClockOut` (default `false`, never sent to the user who clocked) and `attendanceIncidents`, `longOpenShifts`, `shiftChangeRequests`, `planningAlerts`, `teamInvitations` (default `true`). PUT is all-or-nothing (all seven keys mandatory). Each member edits only their own preferences: `ATTENDANCE_MANAGE` is NOT required, an active membership is enough.
 - `ManagerNotificationPreferencesDTO` and `ManagerNotificationPreferencesUpdateRequestDTO`. Pass-through of the Main API current-user notification-preferences endpoint; one piece of truth per `(user, business, notification type)` with server-side defaults when nothing is stored.
 - Errors mirror the existing settings reads: `403` `1015` (not a member), `404` `1006` (business not found). No new functional code, no realtime signal.
 
@@ -57,7 +71,7 @@ Spec only. Depends on Main API 0.0.133 (proposal). No repository tag is created 
 
 ### Added
 
-- `getManagerBusinessAttendanceTolerances` and `updateManagerBusinessAttendanceTolerances` (`GET`/`PUT /api/v1/manager/businesses/{businessId}/settings/attendance-tolerances`): the business attendance tolerances per direction, `entryToleranceMinutes` (entry deviations, and the no-show point at shift start plus this value) and `exitToleranceMinutes` (exit deviations and the unexplained-gap evaluation), both 0–1440. Requires `CLOCKING_SETTINGS_MANAGE`. Pass-through of the Main API `updateAttendanceTolerances` shape and functional errors (`1077` invalid value, `403` `1020`, `404` `1006`). The PUT body is all-or-nothing: both fields mandatory, no partial update.
+- `getManagerBusinessAttendanceTolerances` and `updateManagerBusinessAttendanceTolerances` (`GET`/`PUT /api/v1/manager/businesses/{businessId}/settings/attendance-tolerances`): the business attendance tolerances per direction, `entryToleranceMinutes` (entry deviations, and the no-show point at shift start plus this value) and `exitToleranceMinutes` (exit deviations and the unexplained-gap evaluation), both 0–1440. Requires `ATTENDANCE_MANAGE`. Pass-through of the Main API `updateAttendanceTolerances` shape and functional errors (`1077` invalid value, `403` `1020`, `404` `1006`). The PUT body is all-or-nothing: both fields mandatory, no partial update.
 - `ManagerAttendanceTolerancesDTO` and `ManagerAttendanceTolerancesRequestDTO` root schemas.
 - Optional `attendanceEntryToleranceMinutes` and `attendanceExitToleranceMinutes` (integer 0–1440) on `WorkerBusinessResponseDTO` (`getWorkerBusinesses`), forwarded unchanged from Main. Both are read-only; editing is the manager operation above. Absent when the server predates them. The existing `attendanceToleranceMinutes` stays required and unchanged for old clients; when the two directions differ, it mirrors the entry tolerance, per the Main API decision.
 - Changing a tolerance does not re-evaluate past matches: only evaluations made after the change use the new values, and matches keep the `toleranceSeconds` recorded when they were evaluated. No schema change; the PUT description documents it.
@@ -86,7 +100,7 @@ Spec only. Depends on Main API 0.0.132 (proposal). No repository tag is created 
 ### Changed
 
 - `blockScope` on the manager business PATCH body (`ManagerGeofencingPolicyRequestDTO`). Omitted keeps the stored value.
-- Manager geofencing and auto-clocking settings descriptions aligned with `CLOCKING_SETTINGS_MANAGE`, and `PERMISSIONS` sync signal documented on `updateManagerBusinessUserGeofencingPolicy` and `streamBusinessEvents`.
+- Manager geofencing and auto-clocking settings descriptions aligned with `ATTENDANCE_MANAGE`, and `PERMISSIONS` sync signal documented on `updateManagerBusinessUserGeofencingPolicy` and `streamBusinessEvents`.
 - Under effective policy `BLOCK`, the scope decides which clock action is rejected (`403 1100`); the other action is evaluated as `WARN`. Device clock-out description updated. The clock paths are pass-through; the request bodies do not change.
 
 ### Deployment

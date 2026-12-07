@@ -439,6 +439,8 @@ paths:
     $ref: "v1/services/manager/manager-operations.yml#/manager/history-month"
   "/api/v1/manager/businesses/{businessId}/worklogs/{worklogId}":
     $ref: "v1/services/manager/manager-operations.yml#/manager/edit-worklog"
+  "/api/v1/manager/businesses/{businessId}/worklogs/{worklogId}/manager-comment":
+    $ref: "v1/services/manager/manager-operations.yml#/manager/manager-comment"
   "/api/v1/manager/businesses/{businessId}/invitations":
     $ref: "v1/services/manager/manager-operations.yml#/manager/invitations"
   "/api/v1/manager/businesses/{businessId}/invitations/{invitationId}":

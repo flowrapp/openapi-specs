@@ -220,6 +220,10 @@ components:
           - worklogId: 3051
             clockIn: "2026-10-30T09:18:00+01:00"
             clockOut: null
+            clockInGeofenceOutcome: "INSIDE"
+            clockOutGeofenceOutcome: null
+            clockInLocation: {zoneId: 12, zoneName: "Local Chamberí"}
+            clockOutLocation: null
             provisionalClockOut: false
             reviewStatus: PENDING_REVIEW
             version: 0
@@ -1972,6 +1976,127 @@ components:
               not:
                 const: SHIFT
 
+    ClockLocationLabelDTO:
+      type: object
+      description: >
+        Neutral short label of the geofence zone that was evaluated for one clock end
+        (FLO-77), forwarded from the Main API: shown as a pin plus a short name, never as a
+        map and never with device coordinates (coordinates are never stored anywhere).
+        The name is the zone the stored geofence check evaluated, not an inferred place:
+        INSIDE shows the zone the check found the device in, OUTSIDE shows the zone the
+        device was outside of. Absent, or null, means no location label is available (no
+        stored check for that action, a NO_LOCATION check, an automatic clock, or a check
+        stored before geofence zones existed): the app shows «ubicación no disponible» and
+        the INSIDE/OUTSIDE signal stays on the geofence-outcome field, which remains the
+        single source of truth. Additive and optional: absent when the server predates
+        this field.
+      properties:
+        zoneId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Id of the evaluated geofence zone.
+          example: 12
+        zoneName:
+          type: string
+          maxLength: 100
+          description: Current name of the evaluated geofence zone, shown as a short label.
+          example: "Local Chamberí"
+      required: [zoneId, zoneName]
+
+    ManagerWorklogCommentDTO:
+      type: object
+      description: >
+        Independent manager comment on one worklog (FLO-77), pass-through of the Main API.
+        Stored apart and never touching the worker's `note`: creating, editing or deleting
+        it neither approves the worklog, nor resolves incidents, nor recalculates hours or
+        reports, and it is not affected by later corrections of the worklog times. The
+        worker does not see it.
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Identifier of the comment.
+          example: 88
+        worklogId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Identifier of the commented worklog.
+          example: 3051
+        businessId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Identifier of the business the worklog belongs to.
+          example: 101
+        author:
+          type: object
+          description: Manager who wrote the comment; later writes keep the original author.
+          properties:
+            userId:
+              type: integer
+              format: int64
+              minimum: 1
+              example: 7
+            name:
+              type: string
+              description: Display name of the author.
+              example: "María"
+          required: [userId, name]
+        createdAt:
+          type: string
+          format: date-time
+          description: When the comment was first written.
+          example: "2026-12-01T10:14:00+01:00"
+        editedAt:
+          type: [string, "null"]
+          format: date-time
+          description: When the comment was last edited; null while never edited.
+          example: null
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Comment text, non-blank.
+          example: "Confirmado con el cliente: entrada real 9:05"
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            Optimistic-lock version of the comment: it increments on every text replacement.
+            A client editing an existing comment sends it back as `expectedVersion`; a PUT
+            whose `expectedVersion` does not match fails with 409 1049 instead of
+            overwriting silently.
+          example: 0
+      required: [id, worklogId, businessId, author, createdAt, text, version]
+
+    ManagerWorklogCommentUpsertDTO:
+      type: object
+      description: Body to create or replace the manager comment of a worklog.
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: New comment text, non-blank; stored trimmed.
+          example: "Confirmado con el cliente: entrada real 9:05"
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            Current `version` of the comment, for optimistic locking when editing an
+            existing comment (FLO-77): two managers writing at once without it could
+            overwrite silently. Omit it on the first write; a PUT whose `expectedVersion`
+            does not match the stored `version` fails with 409 1049 and the caller
+            re-reads and retries.
+          example: 0
+      required: [text]
+
     AttendanceClockInDTO:
       type: object
       properties:
@@ -2040,6 +2165,47 @@ components:
             - $ref: "#/components/schemas/ClockGeofenceOutcomeDTO"
             - type: "null"
           example: null
+        clockInLocation:
+          description: >
+            Neutral location label of the clock-in (FLO-77): the geofence zone the stored
+            check evaluated, shown as a pin plus a short name, never a map and never with
+            coordinates. Absent or null means «ubicación no disponible». The
+            INSIDE/OUTSIDE signal stays on `clockInGeofenceOutcome`. Additive and
+            optional: absent when the server predates this field.
+          oneOf:
+            - $ref: "#/components/schemas/ClockLocationLabelDTO"
+            - type: "null"
+          example: {zoneId: 12, zoneName: "Local Chamberí"}
+        clockOutLocation:
+          description: >
+            Neutral location label of the clock-out (FLO-77). Null when no check was
+            stored for this action or the worklog is still open. Same display rules and
+            non-inference guarantees as `clockInLocation`. Additive and optional: absent
+            when the server predates this field.
+          oneOf:
+            - $ref: "#/components/schemas/ClockLocationLabelDTO"
+            - type: "null"
+          example: null
+        managerComment:
+          description: >
+            Independent comment of the responsible on this worklog (FLO-77), pass-through
+            of the Main API, shown inline next to the clock in the manager's attendance
+            detail; null when there is none. It never touches the worker's `note`, hours
+            or incidents. Only present in the manager detail; the worker's views expose
+            nothing about it. Additive and optional: absent when the server predates
+            this field.
+          oneOf:
+            - $ref: "#/components/schemas/ManagerWorklogCommentDTO"
+            - type: "null"
+          example:
+            id: 88
+            worklogId: 3051
+            businessId: 101
+            author: {userId: 7, name: "María"}
+            createdAt: "2026-12-01T10:14:00+01:00"
+            editedAt: null
+            text: "Confirmado con el cliente: entrada real 9:05"
+            version: 0
         provisionalClockOut:
           type: boolean
           description: >

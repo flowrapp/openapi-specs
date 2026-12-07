@@ -285,6 +285,9 @@ paths:
     $ref: "v1/services/worklogs/worklogs-operations.yml#/worklogs/approval"
   "/api/v1/businesses/{businessId}/worklogs/{worklogId}/reject":
     $ref: "v1/services/worklogs/worklogs-operations.yml#/worklogs/rejection"
+  "/api/v1/businesses/{businessId}/worklogs/{worklogId}/manager-comment":
+    $ref: "v1/services/worklogs/worklogs-operations.yml#/worklogs/manager-c\
+      omment"
   "/api/v1/businesses/{businessId}/worklog-settings":
     $ref: "v1/services/worklogs/worklogs-operations.yml#/worklogs/settings"
   "/api/v1/businesses/{businessId}/timesheets/weekly-hours":

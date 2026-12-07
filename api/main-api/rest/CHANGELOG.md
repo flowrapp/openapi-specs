@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.0.137 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Manager comment on a worklog plus neutral per-clock location labels (FLO-77). Coordinate with BFF API 0.0.134 (proposal).
+
+### Added
+
+- `ManagerWorklogCommentDTO` and `ManagerWorklogCommentUpsertDTO`: an independent comment of the responsible on one worklog, stored apart from the worker's `note`. It carries its id, `worklogId`, `businessId`, `author` (`userId` + display `name`, the manager who wrote it, kept on later edits), `createdAt`, `editedAt` (null while never edited) and `text` (1–500, non-blank, trimmed). Writing it never approves the worklog, never resolves attendance incidents, never recalculates hours or reports, and survives later corrections of the worklog times. The worker does not see it.
+- `GET /api/v1/businesses/{businessId}/worklogs/{worklogId}/manager-comment`: returns the comment, or 200 with an empty body when there is none. `PUT` on the same path creates or replaces the text (idempotent on the same text; original author and `createdAt` stay, `editedAt` marks the last edition). No DELETE: an edit to a meaningful text is the correction; removal stays out of scope pending approval.
+- `ManagerWorklogCommentDTO.version` (required) and an optional `expectedVersion` on `ManagerWorklogCommentUpsertDTO`: optimistic locking on edit. A PUT with an `expectedVersion` that does not match the current `version` fails with 409 1049 and overwrites nothing; without `expectedVersion` the PUT creates or replaces without the lock, for simple clients.
+- Per-endpoint backend confirmation (read-only): the stored check of a clock end is unique by `UNIQUE (worklog_id, action)` (migration V61, «Un check por acción. Los reintentos idempotentes no vuelven a comprobar»), so the label has exactly one source per end; no persistence changes are required.
+- Optional `clockInLocation` / `clockOutLocation` (`ClockLocationLabelDTO` or `null`) on `WorkLogResponseDTO`: the neutral, short name of the geofence zone the stored check evaluated for that clock end, shown as a pin plus a short name, never a map and never with coordinates (coordinates are never stored anywhere). `zoneId` and `zoneName` are required when the object is present.
+
+### Permissions
+
+- The manager-comment routes admit the OWNER of the business or a manager with `ATTENDANCE_MANAGE` — the permission the attendance detail writes themselves require (accept, correction, reject), so whoever reviews the detail can comment on it; the earlier `CLOCKING_SETTINGS_MANAGE` was replaced after the backend read-only check of the permission closures. A manager without it receives 403 (1020). The worker of the worklog receives 403 as well: the comment is internal to the responsible. Errors reuse codes 1006 / 1017 / 1020 / 1049; blank or overlong text is a plain 400 without a code, like the worker's note today.
+
+### Semantics
+
+- One label per clock end, independent like the origins and the geofence outcomes. Absent or null means «ubicación no disponible»: no stored check for that action (rejected BLOCK, ALLOW without a location), a NO_LOCATION check, an automatic clock, or a check stored before geofence zones existed (`geofenceZoneId`/`geofenceZoneName` are null there). The name is the zone the check evaluated, never an inferred place: for OUTSIDE it is the zone the device was outside of. The INSIDE/OUTSIDE signal stays on the FLO-73 outcome fields; nothing is recomputed by later corrections.
+
 ## 0.0.136 (proposal, pending approval)
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Unexplained-gap exact net slices (FLO-76). Coordinate with BFF API 0.0.133 (proposal).
@@ -30,7 +50,7 @@ Spec only. No repository tag is created by this change. `info.version` stays `0.
 
 ### Added
 
-- `getCurrentUserNotificationPreferences` and `updateCurrentUserNotificationPreferences` (`GET`/`PUT /api/v1/businesses/{businessId}/notification-preferences/users/me`). The preferences are personal: one piece of truth per `(user, business, notification type)`; when none is stored, the default of the type applies. Requires an active membership and no additional permission, because a member edits only their own preferences — no `CLOCKING_SETTINGS_MANAGE`, no business-wide setting, no per-other-user values.
+- `getCurrentUserNotificationPreferences` and `updateCurrentUserNotificationPreferences` (`GET`/`PUT /api/v1/businesses/{businessId}/notification-preferences/users/me`). The preferences are personal: one piece of truth per `(user, business, notification type)`; when none is stored, the default of the type applies. Requires an active membership and no additional permission, because a member edits only their own preferences — no `ATTENDANCE_MANAGE`, no business-wide setting, no per-other-user values.
 - `ManagerNotificationPreferencesDTO` (owner/manager toggles): `workerClockIn` and `workerClockOut` default `false`, `attendanceIncidents`, `longOpenShifts`, `shiftChangeRequests`, `planningAlerts` and `teamInvitations` default `true`. Clock pushes never reach the user who clocked.
 - `ManagerNotificationPreferencesUpdateRequestDTO`. The PUT is all-or-nothing: all seven keys are mandatory, because with defaults-in-domain a partial body is indistinguishable from the default state.
 - Errors as in the existing current-user settings reads: `403` `1015` when not a member, `404` `1006` when the business does not exist. No new functional code.
@@ -68,7 +88,7 @@ Spec only. No repository tag is created by this change. `info.version` stays `0.
 ### Added
 
 - `attendanceEntryToleranceMinutes` and `attendanceExitToleranceMinutes` (integer 0–1440, optional) on `BusinessResponseDTO` (`getUserBusinesses`): the tolerance per direction. Existing businesses keep `attendanceToleranceMinutes` (the value before the split, default 5). The legacy field is not removed: when the two directions differ, it mirrors the entry tolerance (`attendanceEntryToleranceMinutes`), and it is the same value while both are equal.
-- `updateAttendanceTolerances` (`PUT /api/v1/businesses/{businessId}/attendance-tolerances`): replaces both values in one request (`AttendanceTolerancesUpdateRequestDTO`, both fields mandatory; no partial update). Permission follows the root table (`CLOCKING_SETTINGS_MANAGE`; the root wording supersedes the old OWNER-only sentence). Returns `AttendanceTolerancesDTO` with `businessId`, `entryToleranceMinutes` and `exitToleranceMinutes`. Same functional errors as `updateAttendanceTolerance` (1006, 1020, 1077).
+- `updateAttendanceTolerances` (`PUT /api/v1/businesses/{businessId}/attendance-tolerances`): replaces both values in one request (`AttendanceTolerancesUpdateRequestDTO`, both fields mandatory; no partial update). Permission follows the root table (`ATTENDANCE_MANAGE`; the root wording supersedes the old OWNER-only sentence). Returns `AttendanceTolerancesDTO` with `businessId`, `entryToleranceMinutes` and `exitToleranceMinutes`. Same functional errors as `updateAttendanceTolerance` (1006, 1020, 1077).
 - `AttendanceTolerances` and `AttendanceTolerancesUpdateRequest` root schemas.
 
 ### Changed
@@ -92,7 +112,7 @@ Spec only. No repository tag is created by this change. `info.version` stays `0.
 
 - Under the effective policy `BLOCK`, the block scope decides which clock action is rejected with `403 1100`. An action outside the scope is evaluated as `WARN`: the clock is accepted, the check is stored, and an `OUTSIDE_GEOFENCE` review opens when the location is more than 25 m outside the zone or missing. This applies to manual clock-in and clock-out and to the device clock-out. `ALLOW` and `WARN` ignore the scope.
 - The effective scope is the user's own `blockScope` when set, otherwise the business `blockScope`. A user's own value overrides the business value.
-- Descriptions of the geofencing and auto-clocking settings aligned with the root permission table: `CLOCKING_SETTINGS_MANAGE` (`403` `1020`, `user lacks permission CLOCKING_SETTINGS_MANAGE in business`) instead of `OWNER`. Clock-in, clock-out, device clock-out and `OUTSIDE_GEOFENCE` descriptions state the scope. No operation, path, required field or error code is added or removed.
+- Descriptions of the geofencing and auto-clocking settings aligned with the root permission table: `ATTENDANCE_MANAGE` (`403` `1020`, `user lacks permission CLOCKING_SETTINGS_MANAGE in business`) instead of `OWNER`. Clock-in, clock-out, device clock-out and `OUTSIDE_GEOFENCE` descriptions state the scope. No operation, path, required field or error code is added or removed.
 - Geofencing policy and scope writes (business and business user) emit the existing `PERMISSIONS` sync signal to the business members, so clients refetch their effective policy and scope. No new topic.
 
 ### Deployment
@@ -114,8 +134,8 @@ Spec only. No repository tag is created by this change. Coordinate with BFF API 
 
 ### Added
 
-- `getBusinessGeofenceZones`, `createBusinessGeofenceZone`, `replaceBusinessGeofenceZone` and `deleteBusinessGeofenceZone` (`/api/v1/businesses/{businessId}/geofence-zones` and `.../{geofenceZoneId}`). The primary and every active secondary, including secondaries assigned to nobody. Create is a secondary only (`201`). Replace writes the name and the circle of any active zone. Delete of a secondary removes its assignments and those members return to the primary (`204`); delete of the primary is `409` `1178`. List requires `BUSINESS_EDIT` or `CLOCKING_SETTINGS_MANAGE`. Writes require `BUSINESS_EDIT`. Core permissions: no plan feature and no `1155`. `assignedCount` is always present. `assignedUserIds` is present only with `TEAM_VIEW`.
-- `getBusinessUserGeofenceZone` and `replaceBusinessUserGeofenceZones` (`/api/v1/businesses/{businessId}/users/{userId}/geofence-zones`). The read requires `TEAM_VIEW` and returns a JSON array of `GeofenceZoneDTO`. This version always contains exactly one element: the member's effective geofence zone (the assigned secondary, or the primary with `primary: true` when there is no assignment). Clients must treat the response as a list. The write is unchanged: it requires `CLOCKING_SETTINGS_MANAGE`. Body `geofenceZoneIds`: empty returns the member to the primary; one id assigns that secondary; more than one id, or the primary's id, is `400` `1179`. A member with `BUSINESS_EDIT` may be assigned a secondary.
+- `getBusinessGeofenceZones`, `createBusinessGeofenceZone`, `replaceBusinessGeofenceZone` and `deleteBusinessGeofenceZone` (`/api/v1/businesses/{businessId}/geofence-zones` and `.../{geofenceZoneId}`). The primary and every active secondary, including secondaries assigned to nobody. Create is a secondary only (`201`). Replace writes the name and the circle of any active zone. Delete of a secondary removes its assignments and those members return to the primary (`204`); delete of the primary is `409` `1178`. List requires `BUSINESS_EDIT` or `ATTENDANCE_MANAGE`. Writes require `BUSINESS_EDIT`. Core permissions: no plan feature and no `1155`. `assignedCount` is always present. `assignedUserIds` is present only with `TEAM_VIEW`.
+- `getBusinessUserGeofenceZone` and `replaceBusinessUserGeofenceZones` (`/api/v1/businesses/{businessId}/users/{userId}/geofence-zones`). The read requires `TEAM_VIEW` and returns a JSON array of `GeofenceZoneDTO`. This version always contains exactly one element: the member's effective geofence zone (the assigned secondary, or the primary with `primary: true` when there is no assignment). Clients must treat the response as a list. The write is unchanged: it requires `ATTENDANCE_MANAGE`. Body `geofenceZoneIds`: empty returns the member to the primary; one id assigns that secondary; more than one id, or the primary's id, is `400` `1179`. A member with `BUSINESS_EDIT` may be assigned a secondary.
 - `GeofenceZoneDTO`, `GeofenceZoneWriteRequestDTO`, `BusinessGeofenceZoneDTO` and `GeofenceZoneAssignmentRequestDTO`. The name is not `zone`: that property remains the IANA time zone.
 - Optional `primaryLocation` and `clockingGeofenceZone` on `BusinessResponseDTO` (`getUserBusinesses`). Neither is required. `clockingGeofenceZone` is the zone manual and automatic clocking use.
 - Optional `geofenceZoneId`, `geofenceZoneName` and `primary` on `AttendanceGeofenceCheckDTO`. Null on a check stored before geofence zones existed (the primary of that moment, not identified). Not added to `required`.
