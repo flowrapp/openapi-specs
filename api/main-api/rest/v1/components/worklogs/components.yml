@@ -252,7 +252,9 @@ components:
 
     WorklogCorrectionRequestDTO:
       type: object
-      description: Worker or management correction. At least one worklog field must change.
+      description: Worker or management correction. At least one worklog field must change. The
+        SELF correction of the worker keeps the reason required; the MANAGEMENT correction of the
+        owner uses `ManagementWorklogCorrectionRequestDTO`, whose reason is optional (FLO-79).
       additionalProperties: false
       properties:
         clockIn:
@@ -278,6 +280,48 @@ components:
           example: "The worker forgot to clock in before opening the store."
       required:
         - reason
+
+    ManagementWorklogCorrectionRequestDTO:
+      type: object
+      description: >
+        MANAGEMENT correction of the business owner (`correctBusinessWorklog`, FLO-79). Same shape
+        as `WorklogCorrectionRequestDTO` with the `reason` OPTIONAL: the responsible may correct
+        the times without writing anything. A present `reason` must be non-blank and at most 500
+        characters; a blank or overlong reason stays 400 with functional code
+        `WORKLOG_CORRECTION_REASON_REQUIRED` (1068). An omitted `reason` is stored as no reason:
+        the change appears in the worklog history with its author, occurredAt and old/new times,
+        `reason: null`, and the resolved incidents close as CORRECTED without a reason — the
+        contract never invents one. Motives of historical corrections stay intact (append-only
+        history). The worker's own correction (`worker-correction`) keeps the mandatory reason;
+        the rejection, the break corrections and voids, and the no-show acknowledgement are not
+        touched by this change. The independent manager comment of the worklog (v1.0.53) is the
+        separate option for context.
+      additionalProperties: false
+      properties:
+        clockIn:
+          type: string
+          format: date-time
+          description: Replacement clock-in timestamp.
+          example: "2025-07-29T08:30:00+00:00"
+        clockOut:
+          type: ['string', 'null']
+          format: date-time
+          description: Replacement clock-out timestamp; null keeps or clears the current value according to the command semantics.
+          example: "2025-07-29T17:30:00+00:00"
+        note:
+          type: ['string', 'null']
+          maxLength: 500
+          description: Replacement current note; null clears the note.
+          example: "Missed clock-in corrected"
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: >
+            Optional plain-text reason for the correction; omit it to correct without one.
+            Present non-blank reasons are stored verbatim, as before.
+          example: "The worker forgot to clock in before opening the store."
+      required: []
 
     WorklogRejectionRequestDTO:
       type: object

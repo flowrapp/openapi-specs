@@ -2648,6 +2648,14 @@ components:
         approve the worklog keeping the 24 h placeholder as its clock-out.
         The BFF forwards the worklog's current note unchanged (the Main API treats an omitted
         note as clearing it).
+        Since Main API 0.0.138 the `reason` is OPTIONAL for this management correction: the
+        responsible may correct the times without writing anything. A present `reason`
+        must stay non-blank and at most 500 characters, still answered with 400 1068
+        (`WORKLOG_CORRECTION_REASON_REQUIRED`) when it is blank or overlong; an omitted
+        `reason` is forwarded to the Main API as no reason and the change is stored with
+        `reason: null` («sin motivo»). The worker's own correction keeps requiring the
+        reason; the rejection and the break corrections keep their mandatory reasons, and
+        the independent manager comment (v1.0.53) is the separate place for context.
       additionalProperties: false
       properties:
         worklogId:
@@ -2668,8 +2676,9 @@ components:
           type: string
           minLength: 1
           maxLength: 500
+          description: Optional plain-text reason for the correction; omit it to correct without one.
           example: The worker was at the door at 9:00; the tablet was off.
-      required: [worklogId, reason]
+      required: [worklogId]
       anyOf:
         - required: [clockIn]
         - required: [clockOut]

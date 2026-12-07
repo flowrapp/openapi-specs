@@ -1221,7 +1221,7 @@ attendance:
         - $ref: '../../components/attendance/components.yml#/components/parameters/ScheduledShiftId'
       requestBody:
         required: true
-        description: Worklog to correct, new times and mandatory reason
+        description: Worklog to correct, new times and an OPTIONAL reason (FLO-79, Main API 0.0.138)
         content:
           application/json:
             schema:
@@ -1242,7 +1242,7 @@ attendance:
                   $ref: '../../components/attendance/components.yml#/components/examples/AttendanceShiftDetail'
         '400':
           description: >
-            The reason is blank (1068); or the correction is not valid (1025): neither `clockIn` nor `clockOut` is sent, `clockOut` is missing for a worklog with `provisionalClockOut` (open AUTOMATIC_CLOSE), or the Main API rejects the interval (it changes nothing, ends in the future or is not a valid interval). The BFF checks the first two rules after the pre-read and before calling `correctBusinessWorklog`.
+            A PRESENT `reason` that is blank or over 500 characters (1068); or the correction is not valid (1025): neither `clockIn` nor `clockOut` is sent, `clockOut` is missing for a worklog with `provisionalClockOut` (open AUTOMATIC_CLOSE), or the Main API rejects the interval (it changes nothing, ends in the future or is not a valid interval). Since Main API 0.0.138 (FLO-79) an OMITTED `reason` is valid and no 1068 applies to it. The BFF checks the presence rules after the pre-read and before calling `correctBusinessWorklog`.
           content:
             application/problem+json:
               schema:
@@ -1926,7 +1926,7 @@ attendance:
         - $ref: '../../components/attendance/components.yml#/components/parameters/MatchUserId'
       requestBody:
         required: true
-        description: Worklog to correct, new times and mandatory reason
+        description: Worklog to correct, new times and an OPTIONAL reason (FLO-79, Main API 0.0.138)
         content:
           application/json:
             schema:
@@ -1947,7 +1947,7 @@ attendance:
                   $ref: '../../components/attendance/components.yml#/components/examples/AttendanceMatchDetail'
         '400':
           description: >
-            The reason is blank (1068); or the correction is not valid (1025): neither `clockIn` nor `clockOut` is sent, `clockOut` is missing for a worklog with `provisionalClockOut` (open AUTOMATIC_CLOSE), or the Main API rejects the interval (it changes nothing, ends in the future or is not a valid interval). The BFF checks the first two rules after the pre-read and before calling `correctBusinessWorklog`.
+            A PRESENT `reason` that is blank or over 500 characters (1068); or the correction is not valid (1025): neither `clockIn` nor `clockOut` is sent, `clockOut` is missing for a worklog with `provisionalClockOut` (open AUTOMATIC_CLOSE), or the Main API rejects the interval (it changes nothing, ends in the future or is not a valid interval). Since Main API 0.0.138 (FLO-79) an OMITTED `reason` is valid and no 1068 applies to it. The BFF checks the presence rules after the pre-read and before calling `correctBusinessWorklog`.
           content:
             application/problem+json:
               schema:
