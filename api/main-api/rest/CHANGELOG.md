@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.0.137 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Manager comment on a worklog plus neutral per-clock location labels (FLO-77). Coordinate with BFF API 0.0.134 (proposal).
+
+### Added
+
+- `ManagerWorklogCommentDTO` and `ManagerWorklogCommentUpsertDTO`: an independent comment of the responsible on one worklog, stored apart from the worker's `note`. It carries its id, `worklogId`, `businessId`, `author` (`userId` + display `name`, the manager who wrote it, kept on later edits), `createdAt`, `editedAt` (null while never edited) and `text` (1–500, non-blank, trimmed). Writing it never approves the worklog, never resolves attendance incidents, never recalculates hours or reports, and survives later corrections of the worklog times. The worker does not see it.
+- `GET /api/v1/businesses/{businessId}/worklogs/{worklogId}/manager-comment`: returns the comment, or 200 with an empty body when there is none. `PUT` on the same path creates or replaces the text (idempotent on the same text; original author and `createdAt` stay, `editedAt` marks the last edition). No DELETE: an edit to a meaningful text is the correction; removal stays out of scope pending approval.
+- Optional `clockInLocation` / `clockOutLocation` (`ClockLocationLabelDTO` or `null`) on `WorkLogResponseDTO`: the neutral, short name of the geofence zone the stored check evaluated for that clock end, shown as a pin plus a short name, never a map and never with coordinates (coordinates are never stored anywhere). `zoneId` and `zoneName` are required when the object is present.
+
+### Permissions
+
+- The manager-comment routes admit the OWNER of the business or a manager with `CLOCKING_SETTINGS_MANAGE`; a MANAGER without it receives 403 (1020). The worker of the worklog receives 403 as well: the comment is internal to the responsible. Errors reuse codes 1006 / 1017 / 1020; blank or overlong text is a plain 400 without a code, like the worker's note today.
+
+### Semantics
+
+- One label per clock end, independent like the origins and the geofence outcomes. Absent or null means «ubicación no disponible»: no stored check for that action (rejected BLOCK, ALLOW without a location), a NO_LOCATION check, an automatic clock, or a check stored before geofence zones existed (`geofenceZoneId`/`geofenceZoneName` are null there). The name is the zone the check evaluated, never an inferred place: for OUTSIDE it is the zone the device was outside of. The INSIDE/OUTSIDE signal stays on the FLO-73 outcome fields; nothing is recomputed by later corrections.
+
 ## 0.0.136 (proposal, pending approval)
 
 Spec only. No repository tag is created by this change. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Unexplained-gap exact net slices (FLO-76). Coordinate with BFF API 0.0.133 (proposal).

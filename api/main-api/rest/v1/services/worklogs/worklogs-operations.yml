@@ -1029,6 +1029,162 @@ worklogs:
         - 1017
         - 1020
 
+  manager-comment:
+    get:
+      summary: Get the manager comment of a worklog
+      description: >
+        Returns the independent comment that the responsible of the business wrote on a worklog,
+        or 200 with an empty body when there is none. The comment is stored apart: reading it
+        never touches the worker's `note`, hours or any calculation. Only the OWNER of the
+        business or a manager with `CLOCKING_SETTINGS_MANAGE` may read it; the worker of the
+        worklog and anyone else, including a MANAGER without that permission, receive 403.
+        A worklog of another business is 404 (1017), not 403.
+      tags:
+        - Worklogs
+      operationId: getWorklogManagerComment
+      security:
+        - basicAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+        - name: worklogId
+          in: path
+          required: true
+          description: ID of the worklog whose comment is requested
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Manager comment, or an empty body when the worklog has none
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '../../components/worklogs/components.yml#/components/schemas/ManagerWorklogCommentDTO'
+                  - type: 'null'
+        '401':
+          description: Unauthorized
+        '403':
+          description: >
+            Neither the OWNER of the business nor a manager with `CLOCKING_SETTINGS_MANAGE`;
+            the worker of the worklog receives 403 as well
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              examples:
+                NOT_OWNER_OF_BUSINESS:
+                  summary: "1020 - user is not the owner of business"
+                  value:
+                    status: 403
+                    detail: "1020 - user is not the owner of business"
+        '404':
+          description: Business or worklog not found, or the worklog belongs to another business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              examples:
+                WORKLOG_NOT_FOUND:
+                  summary: "1017 - worklog not found"
+                  value:
+                    status: 404
+                    detail: "1017 - worklog not found"
+      x-functional-errors:
+        - 1006
+        - 1017
+        - 1020
+
+    put:
+      summary: Add or replace the manager comment of a worklog
+      description: >
+        Creates the comment of the responsible when the worklog has none and replaces its text
+        otherwise; sending the same text is idempotent. Only the text changes: the original
+        author and `createdAt` stay, and `editedAt` marks the last edition. Writing the comment
+        neither approves the worklog, nor resolves attendance incidents, nor recalculates hours
+        or reports, and it never touches the worker's `note`, which `management-correction` may
+        overwrite. Only the OWNER of the business or a manager with `CLOCKING_SETTINGS_MANAGE`
+        may write it.
+      tags:
+        - Worklogs
+      operationId: putWorklogManagerComment
+      security:
+        - basicAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+        - name: worklogId
+          in: path
+          required: true
+          description: ID of the worklog to comment
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        description: Comment text to store
+        content:
+          application/json:
+            schema:
+              $ref: '../../components/worklogs/components.yml#/components/schemas/ManagerWorklogCommentUpsertDTO'
+      responses:
+        '200':
+          description: Manager comment stored (created or replaced)
+          content:
+            application/json:
+              schema:
+                $ref: '../../components/worklogs/components.yml#/components/schemas/ManagerWorklogCommentDTO'
+        '400':
+          description: Text is blank, longer than 500 characters or the body is invalid
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+        '401':
+          description: Unauthorized
+        '403':
+          description: >
+            Neither the OWNER of the business nor a manager with `CLOCKING_SETTINGS_MANAGE`
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              examples:
+                NOT_OWNER_OF_BUSINESS:
+                  summary: "1020 - user is not the owner of business"
+                  value:
+                    status: 403
+                    detail: "1020 - user is not the owner of business"
+        '404':
+          description: Business or worklog not found, or the worklog belongs to another business
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              examples:
+                WORKLOG_NOT_FOUND:
+                  summary: "1017 - worklog not found"
+                  value:
+                    status: 404
+                    detail: "1017 - worklog not found"
+      x-functional-errors:
+        - 1006
+        - 1017
+        - 1020
+
   settings:
     put:
       summary: Update business worklog settings
