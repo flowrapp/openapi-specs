@@ -74,7 +74,7 @@ info:
     existing permission requirements; authorised users can access their underlying business data.
 
     `updateBusinessPlan` (platform admin) changes the plan and emits a `PERMISSIONS` sync signal.
-  version: 0.0.122
+  version: 0.0.123
   contact:
     name: Flowrapp Team
     url: https://flowrapp.github.io
@@ -307,6 +307,8 @@ paths:
     $ref: "v1/services/reports/reports-operations.yml#/reports/business-worked-hours-months"
   "/api/v1/businesses/{businessId}/reports/worked-hours/range":
     $ref: "v1/services/reports/reports-operations.yml#/reports/business-worked-hours-range"
+  "/api/v1/businesses/{businessId}/reports/trends":
+    $ref: "v1/services/reports/reports-operations.yml#/reports/business-trends"
   "/api/v1/businesses/{businessId}/reports/worked-hours/people":
     $ref: "v1/services/reports/reports-operations.yml#/reports/business-worked-hours-people"
   "/api/v1/businesses/{businessId}/reports/worked-hours/users/me/months":

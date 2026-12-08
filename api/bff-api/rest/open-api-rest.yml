@@ -70,7 +70,7 @@ info:
     | SCHEDULING | manual shift catalog, draft creation, assignment and publication; operations requiring SCHEDULE_VIEW, SCHEDULE_MANAGE or SHIFT_CHANGES_APPROVE; getWorkerTeamSchedule; every shift exchange and schedule change operation. Included in ESSENTIAL and PROFESSIONAL. |
     | ATTENDANCE | every Attendance operation; getWorkerAttendanceIncidents, getWorkerAttendanceMatch, getWorkerAttendanceIncidentGroups, getWorkerAttendanceIncidentGroup, justifyWorkerAttendanceIncidentGroup |
     | ADVANCED_PLANNING | requestPlanGeneration, getPlanGeneration, getWeekCoverage, getManagerPlanningGenerationSettings, replaceManagerPlanningGenerationSettings, deleteManagerPlanningGenerationSettings. Requires SCHEDULING; included in PROFESSIONAL. |
-  version: 0.0.116
+  version: 0.0.117
   contact:
     name: Flowrapp Team
     url: https://flowrapp.github.io
@@ -453,6 +453,8 @@ paths:
     $ref: "v1/services/manager/manager-operations.yml#/manager/hours-months"
   "/api/v1/manager/businesses/{businessId}/hours/range":
     $ref: "v1/services/manager/manager-operations.yml#/manager/hours-range"
+  "/api/v1/manager/businesses/{businessId}/reports/trends":
+    $ref: "v1/services/manager/manager-operations.yml#/manager/trends"
   "/api/v1/manager/businesses/{businessId}/hours/people":
     $ref: "v1/services/manager/manager-operations.yml#/manager/hours-people"
   "/api/v1/manager/businesses/{businessId}/export/worked-hours-report":

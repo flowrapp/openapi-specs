@@ -2876,3 +2876,329 @@ components:
           description: Instant the person was removed from the business; null for a current member. The app lists people with removedAt in «Ya no están en el negocio».
           example: null
       required: [userId, name, avatarUrl, jobRoleName, joinedAt, removedAt]
+
+    ManagerTrendsResponseDTO:
+      type: object
+      description: >
+        Trends and business-intelligence figures of one custom date range for the owner reports screen
+        («Tendencias»), for the whole business or the requested people. Forwarded from the Main API
+        getBusinessReportsTrends, unchanged. Confirmed hours, prorated contracts and the deviation rules are
+        defined in BusinessTrendsResponseDTO; the app computes the percentages and deltas.
+      properties:
+        zone:
+          type: string
+          description: IANA time zone of the business. Days, weeks and today are calendar values in this zone.
+          example: Europe/Madrid
+        today:
+          type: string
+          format: date
+          description: Today in the business time zone, from the server clock
+          example: "2026-11-14"
+        from:
+          type: string
+          format: date
+          description: First day of the range, as requested
+          example: "2026-09-15"
+        to:
+          type: string
+          format: date
+          description: Last day of the range, as requested (today at the latest)
+          example: "2026-11-14"
+        effectiveTo:
+          type: string
+          format: date
+          description: Last day covered by the figures. Equals to, because to cannot be after today.
+          example: "2026-11-14"
+        days:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Inclusive number of days from from to effectiveTo
+          example: 61
+        provisional:
+          type: boolean
+          description: True when effectiveTo is today. The figures can still change.
+          example: true
+        total:
+          type: object
+          description: Totals of the range summed over the people in scope.
+          properties:
+            confirmedSeconds:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Closed CONFIRMED and APPROVED worklogs; equals the total of the RANGE export for the same dates and people
+              example: 10522800
+            pendingSeconds:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Closed PENDING_REVIEW and PENDING_RECONCILIATION worklogs, not included in confirmedSeconds
+              example: 138300
+            pendingCount:
+              type: integer
+              format: int32
+              minimum: 0
+              description: Number of the closed worklogs counted in pendingSeconds
+              example: 15
+            hasWorklogs:
+              type: boolean
+              description: True when someone in scope has at least one worklog with its clock-in in the range, in any review status, open ones included. Equals peopleCount > 0.
+              example: true
+            peopleCount:
+              type: integer
+              format: int32
+              minimum: 0
+              description: Number of distinct people in scope with at least one worklog whose clock-in is in the range, in any review status, open ones included
+              example: 8
+          required: [confirmedSeconds, pendingSeconds, pendingCount, hasWorklogs, peopleCount]
+        previous:
+          type:
+            - object
+            - 'null'
+          description: Same figures for the immediately preceding period of equal length, or null when it would start before the 48-month window.
+          properties:
+            from:
+              type: string
+              format: date
+              description: First day of the previous period
+              example: "2026-07-16"
+            to:
+              type: string
+              format: date
+              description: Last day of the previous period (the day before from)
+              example: "2026-09-14"
+            confirmedSeconds:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Closed CONFIRMED and APPROVED worklogs of the previous period
+              example: 9734400
+            pendingSeconds:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Closed PENDING_REVIEW and PENDING_RECONCILIATION worklogs of the previous period
+              example: 245100
+            pendingCount:
+              type: integer
+              format: int32
+              minimum: 0
+              description: Number of the closed worklogs counted in previous pendingSeconds
+              example: 12
+            overtimeSeconds:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Overtime of the previous period, same rule as current overtimeSeconds
+              example: 428000
+          required: [from, to, confirmedSeconds, pendingSeconds, pendingCount, overtimeSeconds]
+        months:
+          type: array
+          description: Every calendar month that intersects the range, oldest first, clipped to the range; a month without worklogs lists zeros.
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+                pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+                description: Calendar month (YYYY-MM)
+                example: "2026-10"
+              from:
+                type: string
+                format: date
+                description: First day of the month inside the range
+                example: "2026-10-01"
+              to:
+                type: string
+                format: date
+                description: Last day of the month inside the range
+                example: "2026-10-31"
+              inProgress:
+                type: boolean
+                description: True for the current month in the business time zone
+                example: false
+              confirmedSeconds:
+                type: integer
+                format: int64
+                minimum: 0
+                description: Closed CONFIRMED and APPROVED worklogs of the clipped month
+                example: 5212800
+              pendingSeconds:
+                type: integer
+                format: int64
+                minimum: 0
+                description: Closed PENDING_REVIEW and PENDING_RECONCILIATION worklogs of the clipped month, not included in confirmedSeconds
+                example: 77800
+              pendingCount:
+                type: integer
+                format: int32
+                minimum: 0
+                description: Number of the closed worklogs counted in pendingSeconds
+                example: 1
+              hasWorklogs:
+                type: boolean
+                description: True when someone in scope has a worklog with its clock-in in the clipped month, in any review status, open ones included
+                example: true
+              peopleCount:
+                type: integer
+                format: int32
+                minimum: 0
+                description: Number of the people in scope with at least one worklog whose clock-in is in the clipped month, in any review status, open ones included
+                example: 8
+            required: [month, from, to, inProgress, confirmedSeconds, pendingSeconds, pendingCount, hasWorklogs, peopleCount]
+        overtime:
+          type: object
+          description: Overtime against the prorated contract, computed only from confirmed hours; clamped at zero per person.
+          properties:
+            seconds:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Sum over the people in scope of the confirmed seconds above each person's prorated contracted seconds, clamped at zero per person
+              example: 351000
+            previousSeconds:
+              type:
+                - integer
+                - 'null'
+              format: int64
+              minimum: 0
+              description: Overtime of the previous period with the same rule, or null when previous is null
+              example: 284200
+          required: [seconds, previousSeconds]
+        deviation:
+          type: object
+          description: |
+            Deviation of confirmed clocked time against the published schedule, computed by direct SQL (not the
+            attendance per-shift calculation), so figures may differ slightly from the Attendance tolerances.
+            Only days with a PUBLISHED or ARCHIVED planning; DRAFT discarded. Without published schedule in the
+            range: hasPublishedSchedule false, meanSeconds null and byWeekday [], never an error.
+          properties:
+            hasPublishedSchedule:
+              type: boolean
+              description: True when at least one day of the range has a published planning assignment in scope.
+              example: true
+            meanSeconds:
+              type:
+                - integer
+                - 'null'
+              format: int64
+              description: Mean signed deviation per shift in the range (confirmed net clocked − published net scheduled); positive is an excess, negative a shortfall. Null without published schedule.
+              example: 420
+            byWeekday:
+              type: array
+              description: One entry per weekday with data, Monday first; a weekday without data is omitted. Empty when hasPublishedSchedule is false.
+              items:
+                type: object
+                properties:
+                  weekday:
+                    type: string
+                    enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+                    description: Weekday in the business time zone, Monday first
+                    example: FRIDAY
+                  shifts:
+                    type: integer
+                    format: int32
+                    minimum: 1
+                    description: Number of published scheduled shifts with confirmed clocked time behind the mean
+                    example: 14
+                  meanDeviationSeconds:
+                    type: integer
+                    format: int64
+                    description: Signed mean of (confirmed net clocked − published net scheduled) per shift; positive is an excess over the schedule. Can be negative.
+                    example: -1800
+                required: [weekday, shifts, meanDeviationSeconds]
+          required: [hasPublishedSchedule, meanSeconds, byWeekday]
+        jobRoles:
+          type: array
+          description: >
+            Confirmed worked seconds by attendance job-role attribution: matched
+            scheduled-shift role, else contract role in force on the worklog date,
+            else the null bucket. Ordered by seconds then id.
+          items:
+            type: object
+            properties:
+              jobRole:
+                type:
+                  - object
+                  - 'null'
+                description: Referenced role, null for the unmatched bucket
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                    minimum: 1
+                    example: 7
+                  name:
+                    type: string
+                    example: Waiter
+                  color:
+                    type: string
+                    pattern: '^#[0-9A-Fa-f]{6}$'
+                    example: "#1A2B3C"
+              seconds:
+                type: integer
+                format: int64
+                minimum: 0
+                description: Confirmed worked seconds attributed to this role in the range
+                example: 5212800
+              sharePercent:
+                type: number
+                format: double
+                minimum: 0
+                maximum: 100
+                description: Share over the total confirmed seconds, 0–100 with one decimal, summing to at most 100 after rounding. 0 when there is no confirmed work.
+                example: 49.6
+            required: [jobRole, seconds, sharePercent]
+        people:
+          type: array
+          description: Per-person hours and contract balance for the range (payroll closing), only people with worklogs in the range, ordered by name ignoring case then userId.
+          items:
+            type: object
+            properties:
+              userId:
+                type: integer
+                format: int64
+                minimum: 1
+                example: 42
+              name:
+                type: string
+                description: Display name with the PDF rule (`Persona #<id>` when the name is empty or looks like an email)
+                example: Alex Rivera
+              jobRole:
+                type:
+                  - object
+                  - 'null'
+                description: Contract job role in force today, or null without one. Not the worked role breakdown of jobRoles.
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                    minimum: 1
+                    example: 7
+                  name:
+                    type: string
+                    example: Waiter
+              workedSeconds:
+                type: integer
+                format: int64
+                minimum: 0
+                description: Confirmed worked seconds of the person in the range
+                example: 1498700
+              contractedSeconds:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+                minimum: 0
+                description: Prorated contracted seconds for the range (total_week_hours / 7 × days × 3600, exact), or null without a contract overlapping the range.
+                example: 1339200
+              balanceSeconds:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+                description: Worked minus contracted, signed; null together with contractedSeconds without a contract in the period.
+                example: 159500
+            required: [userId, name, jobRole, workedSeconds, contractedSeconds, balanceSeconds]
+      required: [zone, today, from, to, effectiveTo, days, provisional, total, previous, months, overtime, deviation, jobRoles, people]
