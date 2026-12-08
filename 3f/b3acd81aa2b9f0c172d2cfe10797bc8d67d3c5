@@ -1,0 +1,31 @@
+api/bff-api/rest/open-api-rest.yml
+  s_3b97a8087f460d::t_3a0b2df983036e 73,456-457
+api/bff-api/rest/v1/components/manager/components.yml
+  s_3b97a8087f460d::t_1993fd975e2692 2879-3204
+api/bff-api/rest/v1/services/manager/manager-operations.yml
+  s_3b97a8087f460d::t_35e6eacfc118ee 3646-3815
+api/main-api/rest/open-api-rest.yml
+  s_3b97a8087f460d::t_b180b42d59bce6 77,310-311
+api/main-api/rest/v1/components/common/error-components.yml
+  s_3b97a8087f460d::t_57e1de442a0a00 247-248
+api/main-api/rest/v1/components/reports/components.yml
+  s_3b97a8087f460d::t_1b0035c8fee91d 513-900
+api/main-api/rest/v1/services/reports/reports-operations.yml
+  s_3b97a8087f460d::t_542e16c68f4757 1135-1321
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3fb3acd81aa2b9f0c172d2cfe10797bc8d67d3c5",
+  "prompts": {},
+  "sessions": {
+    "s_3b97a8087f460d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dad2fc1afffePyxCHAeiOno7uP",
+        "model": "inditex/KAIA/glm-5.3-flash"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
