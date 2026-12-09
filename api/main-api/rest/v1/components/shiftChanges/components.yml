@@ -163,6 +163,48 @@ components:
         format: uuid
         example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
   schemas:
+    ShiftChangeRequestSummaryDTO:
+      type: object
+      description: >
+        Badge summary of the pending shift requests of the business, the two
+        families at once (exchanges and schedule changes). `pendingOwner` is
+        the number the badge shows: the requests waiting on the caller's
+        approval (`PENDING_OWNER`). `openCount` adds the open statuses the
+        OWNER's Pendientes tab follows up (`PENDING_PEER`/`PENDING_OWNER` for
+        exchanges, `PENDING_ACCEPTANCES`/`PENDING_OWNER` for schedule
+        changes). `byType` splits `pendingOwner` for the Home row copy.
+      properties:
+        openCount:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Open requests of both families in the follow-up set of the OWNER tabs (lifecycle=OPEN of each collection), exchanges and schedule changes together
+          example: 3
+        pendingOwner:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Requests in PENDING_OWNER, waiting on the caller's approval, both families together. The badge number.
+          example: 2
+        byType:
+          type: object
+          description: Split of pendingOwner per family for the Home row («1 intercambio · 1 cambio de turno»); sums to pendingOwner.
+          properties:
+            exchange:
+              type: integer
+              format: int32
+              minimum: 0
+              description: Pending-owner shift exchanges
+              example: 1
+            scheduleChange:
+              type: integer
+              format: int32
+              minimum: 0
+              description: Pending-owner schedule change requests
+              example: 1
+          required: [exchange, scheduleChange]
+      required: [openCount, pendingOwner, byType]
+
     ShiftChangeDirectionDTO:
       type: string
       description: >

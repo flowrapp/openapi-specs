@@ -711,3 +711,70 @@ scheduleChangeRequests:
         "409":
           $ref: "../../components/shiftChanges/components.yml#/components/responses/ScheduleChangeCommandConflict"
       x-functional-errors: [1006, 1015, 1020, 1127, 1128, 1129, 1131, 1135, 1140]
+  summary:
+    get:
+      tags: [Schedule Changes]
+      operationId: getShiftChangeRequestSummary
+      summary: Count the shift requests waiting for the caller's approval
+      description: >
+        Lightweight badge summary of the pending shift requests of the business, for the Home
+        quick access, the Home «PARA HOY» row and the Attendance top banner. It reads both request
+        families in one call: reciprocal shift exchanges (`shift-exchange-requests`) and one-day
+        schedule corrections (`schedule-change-requests`).
+        Authorization: the business permission `SHIFT_CHANGES_APPROVE` (403 `1020` with message
+        `user lacks permission SHIFT_CHANGES_APPROVE in business`; a caller who is not a member
+        also gets 403 `1020`; business missing, 404 `1006`). A MANAGER without the permission
+        gets 403, so the app hides the access. SCHEDULING must be available: an unavailable
+        feature is 403 `1155`.
+        `open` counts every request the caller can act on or follow up: status `PENDING_PEER` and
+        `PENDING_OWNER` for exchanges (the same set the OWNER Pendientes tab shows with
+        `lifecycle=OPEN`) and `PENDING_ACCEPTANCES` and `PENDING_OWNER` for schedule changes (the
+        same set as `lifecycle=OPEN` there). These are TODAY's follow-up queue, not a
+        date-filtered count.
+        `pendingOwner` counts only the requests waiting on the caller's approval, status
+        `PENDING_OWNER` in both families: the number the badge shows. `byType.exchange` and
+        `byType.scheduleChange` split `pendingOwner` per family so the Home row can print
+        «1 intercambio · 1 cambio de turno» without a second call.
+        Also usable from Attendance: the banner «Peticiones de turno · N por aprobar ›» shows
+        `pendingOwner`; type breakdown not needed there.
+        No list, no cursor, no pagination: three integers, one SQL count over open requests.
+        Rate limit: shares the shift-exchange read bucket.
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: "../../components/shiftChanges/components.yml#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Pending counts for the caller
+          content:
+            application/json:
+              schema:
+                $ref: "../../components/shiftChanges/components.yml#/components/schemas/ShiftChangeRequestSummaryDTO"
+              example:
+                openCount: 2
+                pendingOwner: 2
+                byType:
+                  exchange: 1
+                  scheduleChange: 1
+        "400":
+          $ref: "../../components/shiftChanges/components.yml#/components/responses/ShiftChangeListBadRequest"
+        "403":
+          description: >
+            Requires the business permission SHIFT_CHANGES_APPROVE (1020): the caller lacks it or
+            is not a member of the business. SCHEDULING unavailable is 403 1155 and is not repeated
+            in `x-functional-errors`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
+              examples:
+                lacksPermission:
+                  summary: "1020 - user lacks permission SHIFT_CHANGES_APPROVE in business"
+                  value: {status: 403, detail: "1020 - user lacks permission SHIFT_CHANGES_APPROVE in business"}
+                notMember:
+                  summary: "1020 - user is not member of business"
+                  value: {status: 403, detail: "1020 - user is not member of business"}
+                featureUnavailable:
+                  summary: "1155 - business feature SCHEDULING is not available"
+                  value: {status: 403, detail: "1155 - business feature SCHEDULING is not available"}
+        "404":
+          $ref: "../../components/shiftChanges/components.yml#/components/responses/BusinessNotFound"
