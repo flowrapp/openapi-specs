@@ -74,7 +74,7 @@ info:
     existing permission requirements; authorised users can access their underlying business data.
 
     `updateBusinessPlan` (platform admin) changes the plan and emits a `PERMISSIONS` sync signal.
-  version: 0.0.123
+  version: 0.0.124
   contact:
     name: Flowrapp Team
     url: https://flowrapp.github.io
@@ -431,6 +431,9 @@ paths:
   "/api/v1/businesses/{businessId}/schedule-change-requests":
     $ref: "v1/services/shiftChanges/schedule-change-operations.yml#/schedul\
       eChangeRequests/collection"
+  "/api/v1/businesses/{businessId}/shift-requests/summary":
+    $ref: "v1/services/shiftChanges/schedule-change-operations.yml#/schedul\
+      eChangeRequests/summary"
   "/api/v1/businesses/{businessId}/schedule-change-requests/{requestId}":
     $ref: "v1/services/shiftChanges/schedule-change-operations.yml#/schedul\
       eChangeRequests/item"

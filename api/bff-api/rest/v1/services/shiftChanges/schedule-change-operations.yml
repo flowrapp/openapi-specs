@@ -711,3 +711,56 @@ scheduleChangeRequests:
         "409":
           $ref: "../../components/shiftChanges/components.yml#/components/responses/ScheduleChangeCommandConflict"
       x-functional-errors: [1006, 1015, 1020, 1127, 1128, 1129, 1131, 1135, 1140]
+  summary:
+    get:
+      tags: [Schedule Changes]
+      operationId: getShiftChangeRequestSummary
+      summary: Count the shift requests waiting for the caller's approval
+      description: >
+        Lightweight badge summary of the pending shift requests of the
+        business, for the Home quick access, the Home «PARA HOY» row and the
+        Attendance top banner. Forwarded unchanged from the Main API
+        getShiftChangeRequestSummary. Authorization: the business permission
+        `SHIFT_CHANGES_APPROVE` (403 `1020`; a caller who is not a member also
+        gets 403 `1020`; SCHEDULING unavailable, 403 `1155`). A MANAGER without
+        the permission gets 403, so the app hides the access. No list, no
+        cursor: three integers. Same paths and body in both APIs; the BFF adds
+        nothing.
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: "../../components/shiftChanges/components.yml#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Pending counts for the caller
+          content:
+            application/json:
+              schema:
+                $ref: "../../components/shiftChanges/components.yml#/components/schemas/ShiftChangeRequestSummaryDTO"
+              example:
+                openCount: 2
+                pendingOwner: 2
+                byType:
+                  exchange: 1
+                  scheduleChange: 1
+        "400":
+          $ref: "../../components/shiftChanges/components.yml#/components/responses/ShiftChangeListBadRequest"
+        "403":
+          description: >
+            Requires the business permission SHIFT_CHANGES_APPROVE (1020): the caller lacks it
+            or is not a member of the business. SCHEDULING unavailable is 403 1155.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "../../components/common/components.yml#/components/schemas/ProblemDetail"
+              examples:
+                lacksPermission:
+                  summary: "1020 - user lacks permission SHIFT_CHANGES_APPROVE in business"
+                  value: {status: 403, detail: "1020 - user lacks permission SHIFT_CHANGES_APPROVE in business"}
+                notMember:
+                  summary: "1020 - user is not member of business"
+                  value: {status: 403, detail: "1020 - user is not member of business"}
+                featureUnavailable:
+                  summary: "1155 - business feature SCHEDULING is not available"
+                  value: {status: 403, detail: "1155 - business feature SCHEDULING is not available"}
+        "404":
+          $ref: "../../components/shiftChanges/components.yml#/components/responses/BusinessNotFound"
