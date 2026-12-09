@@ -1,0 +1,21 @@
+api/bff-api/rest/open-api-rest.yml
+  s_3b97a8087f460d::t_2b91216fbb13fb 73,340-342
+api/main-api/rest/open-api-rest.yml
+  s_3b97a8087f460d::t_0052ecd2969133 77,434-436
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "18d14b9408a9622047acff70ea65fabaceb85b80",
+  "prompts": {},
+  "sessions": {
+    "s_3b97a8087f460d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dad2fc1afffePyxCHAeiOno7uP",
+        "model": "inditex/KAIA/glm-5.3-flash"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
