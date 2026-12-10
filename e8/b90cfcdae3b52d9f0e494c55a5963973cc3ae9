@@ -1,0 +1,16 @@
+api/bff-api/rest/open-api-rest.yml
+  h_a041df4244d543 100-101
+api/bff-api/rest/v1/services/admin/admin-operations.yml
+  h_a041df4244d543 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e8b90cfcdae3b52d9f0e494c55a5963973cc3ae9",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
