@@ -70,7 +70,7 @@ info:
     | SCHEDULING | manual shift catalog, draft creation, assignment and publication; operations requiring SCHEDULE_VIEW, SCHEDULE_MANAGE or SHIFT_CHANGES_APPROVE; getWorkerTeamSchedule; every shift exchange and schedule change operation. Included in ESSENTIAL and PROFESSIONAL. |
     | ATTENDANCE | every Attendance operation; getWorkerAttendanceIncidents, getWorkerAttendanceMatch, getWorkerAttendanceIncidentGroups, getWorkerAttendanceIncidentGroup, justifyWorkerAttendanceIncidentGroup |
     | ADVANCED_PLANNING | requestPlanGeneration, getPlanGeneration, getWeekCoverage, getManagerPlanningGenerationSettings, replaceManagerPlanningGenerationSettings, deleteManagerPlanningGenerationSettings. Requires SCHEDULING; included in PROFESSIONAL. |
-  version: 0.0.118
+  version: 0.0.119
   contact:
     name: Flowrapp Team
     url: https://flowrapp.github.io
@@ -95,6 +95,10 @@ tags:
   - name: Invitations
     description: >
       Registration from a business invitation with a Clerk session.
+  - name: Admin
+    description: >
+      Global platform administration operations for the `ADMIN` role,
+      under /api/v1/admin. Pass-through to the Main API.
   - name: Push Tokens
     description: >-
       Push notification token management. Pass-through to the main API.
@@ -156,6 +160,10 @@ paths:
   # ── Invitations ─────────────────────────────────────────────────────────
   "/api/v1/invitations/register":
     $ref: "v1/services/auth/auth-operations.yml#/auth/register-from-invitation"
+
+  # ── Admin (platform, ADMIN role) ────────────────────────────────────
+  "/api/v1/admin/register":
+    $ref: "v1/services/admin/admin-operations.yml#/admin/register"
 
   # ── User (shared, authenticated) ────────────────────────────────────────
   "/api/v1/me":
@@ -470,6 +478,8 @@ components:
       $ref: "v1/components/liveClock/components.yml#/components/schemas/LiveClockState"
     ClockGeofenceOutcome:
       $ref: "v1/components/attendance/components.yml#/components/schemas/ClockGeofenceOutcomeDTO"
+    AdminRegisterRequest:
+      $ref: "v1/components/common/components.yml#/components/schemas/AdminRegisterRequestDTO"
     UnexplainedGapDetail:
       $ref: "v1/components/attendance/components.yml#/components/schemas/UnexplainedGapDetailDTO"
     SyncReadyEvent:

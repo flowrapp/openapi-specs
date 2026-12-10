@@ -143,6 +143,99 @@ components:
         - longitude
         - area
 
+    AdminRegisterRequestDTO:
+      type: object
+      additionalProperties: false
+      description: >
+        Creation of an owner and their single business, by a platform `ADMIN`.
+        The BFF wraps `business` into the one-element array
+        (`RegisterRequestDTO.business`) that the Main API `registerUser` accepts and
+        creates; Main itself keeps the array shape only for historical reasons.
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Username of the new owner
+          example: juanperez
+        mail:
+          type: string
+          minLength: 1
+          description: Email of the new owner; the unique key of the account
+          example: juan.perez@example.com
+        business:
+          $ref: '#/components/schemas/AdminBusinessDTO'
+      required: [username, mail, business]
+
+    AdminBusinessDTO:
+      type: object
+      description: >
+        The business the new owner is created with. Same fields, rules and main API
+        errors (1021 invalid zone, 1156 unknown plan) as the elements of the Main API
+        `RegisterRequestDTO.business` array, with the real example values of Main
+        0.0.138; `plan` defaults to `ESSENTIAL`.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Name of the business
+          example: Floristería Ana
+        nif:
+          type: string
+          minLength: 1
+          description: Spanish tax identification number for a legal entity or an individual
+          example: B12345678
+        address:
+          type: string
+          minLength: 1
+          description: Address of the business
+          example: C/ Mayor 12
+        town:
+          type: string
+          minLength: 1
+          description: Town of the business
+          example: Barbate
+        city:
+          type: string
+          minLength: 1
+          description: City of the business
+          example: Cádiz
+        country:
+          type: string
+          minLength: 1
+          description: Country of the business
+          example: España
+        postalCode:
+          type: string
+          minLength: 1
+          description: Postal code of the business
+          example: '11160'
+        location:
+          $ref: '#/components/schemas/LocationDTO'
+        zone:
+          type: string
+          minLength: 1
+          description: >-
+            IANA time zone identifier for the business (e.g. `Europe/Madrid`); an
+            id the JVM cannot resolve fails with 1021.
+          example: Europe/Madrid
+        plan:
+          type: string
+          minLength: 1
+          description: >
+            Commercial plan of the business. Defaults to `ESSENTIAL`; an unknown plan
+            fails with 1156. `ESSENTIAL` and `PROFESSIONAL` are the known plans today.
+          example: ESSENTIAL
+      required:
+        - name
+        - nif
+        - address
+        - town
+        - city
+        - country
+        - postalCode
+        - location
+        - zone
+
     ShiftSegmentDTO:
       type: object
       additionalProperties: false

@@ -1,0 +1,100 @@
+admin:
+  register:
+    post:
+      summary: Register a new platform user with a business (platform admin)
+      description: >
+        Platform admin operation, exclusive of the `ADMIN` global role: it creates the
+        user and their single business in one call.
+        Requires a Clerk session JWT whose `roles` claim carries `ADMIN`. An
+        authenticated caller without `ADMIN` receives 403 (plain, with no code); a
+        caller without a valid Clerk session JWT receives 401.
+        Pass-through to the Main API `registerUser`
+        (`POST /api/v1/admin/register`): the BFF wraps the single `business` object
+        into the one-element array the Main API expects and forwards it unchanged,
+        then returns the upstream outcome. A `201` with no body from Main is
+        returned as `201` with no body.
+      tags:
+        - Admin
+      operationId: adminRegisterOwnerAndBusiness
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: >
+          The new owner and their business. A single `business` object; the Main API
+          creates it as the first element of its `business` array.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../../components/common/components.yml#/components/schemas/AdminRegisterRequestDTO'
+            example:
+              username: juanperez
+              mail: juan.perez@example.com
+              business:
+                name: Floristería Ana
+                nif: B12345678
+                zone: Europe/Madrid
+                address: C/ Mayor 12
+                town: Barbate
+                city: Cádiz
+                country: España
+                postalCode: '11160'
+                location:
+                  latitude: 36.1879
+                  longitude: -5.9225
+                  area: 150
+                plan: ESSENTIAL
+      responses:
+        '201':
+          description: >
+            Owner and business created. No body, as the Main API returns.
+        '400':
+          description: Invalid request. Includes unknown plan (1156) and invalid time zone (1021)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                ZONE_ID_NOT_FOUND:
+                  summary: "1021 - zone id not found"
+                  value:
+                    status: 400
+                    detail: "1021 - zone id not found"
+                BUSINESS_PLAN_UNKNOWN:
+                  summary: "1156 - business plan is unknown"
+                  value:
+                    status: 400
+                    detail: "1156 - business plan is unknown"
+        '401':
+          description: Not authenticated - missing or invalid Clerk session JWT
+        '403':
+          description: Caller is authenticated but has no ADMIN role
+        '409':
+          description: A user with that email (mail) already exists
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                USERNAME_ALREADY_EXISTS:
+                  summary: "1002 - user already exists"
+                  value:
+                    status: 409
+                    detail: "1002 - user already exists"
+        '500':
+          description: Admin seed user not found (infrastructure configuration error)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              examples:
+                ADMIN_USER_NOT_FOUND:
+                  summary: "1001 - admin user not found"
+                  value:
+                    status: 500
+                    detail: "1001 - admin user not found"
+      x-functional-errors:
+        - 1001
+        - 1002
+        - 1021
+        - 1156
