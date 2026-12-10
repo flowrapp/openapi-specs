@@ -107,3 +107,5 @@ Existing notifications keep their title/body/data. When the triggering event map
 | `syncTopics` | `"WORKLOGS,ATTENDANCE"` |
 
 Keys are prefixed so they never collide with existing keys such as `type: CLOCK_IN_NOTICE` or `requestId`. No silent/data-only pushes are sent.
+
+The contract-start notice (`type` `CONTRACT_STARTED`) is specified in [contract-started-push.md](contract-started-push.md). It keeps its own `type`, `businessId` and `contractId`, and adds these sync keys with `syncTopics` `PERMISSIONS`.
