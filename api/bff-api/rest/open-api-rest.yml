@@ -97,9 +97,8 @@ tags:
       Registration from a business invitation with a Clerk session.
   - name: Admin
     description: >
-      Platform administration panel operations for the global `ADMIN` role,
-      under /api/v1/admin. Not reachable from the mobile app. Pass-through to
-      the Main API.
+      Global platform administration operations for the `ADMIN` role,
+      under /api/v1/admin. Pass-through to the Main API.
   - name: Push Tokens
     description: >-
       Push notification token management. Pass-through to the main API.

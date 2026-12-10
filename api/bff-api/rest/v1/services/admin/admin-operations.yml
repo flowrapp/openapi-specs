@@ -4,8 +4,7 @@ admin:
       summary: Register a new platform user with a business (platform admin)
       description: >
         Platform admin operation, exclusive of the `ADMIN` global role: it creates the
-        user and their single business in one call. The mobile app does not reach this
-        route; it serves an administration panel on web.
+        user and their single business in one call.
         Requires a Clerk session JWT whose `roles` claim carries `ADMIN`. An
         authenticated caller without `ADMIN` receives 403 (plain, with no code); a
         caller without a valid Clerk session JWT receives 401.
