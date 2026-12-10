@@ -1,0 +1,24 @@
+.oasdiff-err-ignore.md
+  h_a041df4244d543 207-215
+api/bff-api/rest/open-api-rest.yml
+  h_a041df4244d543 73,98-102,165-168,482-483
+api/bff-api/rest/v1/components/common/components.yml
+  h_a041df4244d543 146-238
+api/bff-api/rest/v1/services/admin/admin-operations.yml
+  h_a041df4244d543 1-101
+api/main-api/rest/open-api-rest.yml
+  h_a041df4244d543 77
+api/main-api/rest/v1/services/admin/admin-operations.yml
+  h_a041df4244d543 5-10,15,43-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8f9bfa81b1f73ae65a823c3be69267474cdd784b",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
