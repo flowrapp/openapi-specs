@@ -1,0 +1,28 @@
+api/bff-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-12
+api/bff-api/rest/v1/components/common/components.yml
+  h_a041df4244d543 293-295,305
+api/bff-api/rest/v1/components/manager/components.yml
+  h_a041df4244d543 2204-2205,2340-2351,2358-2359,2390-2391,2408-2410,2420,2430-2432,2448,2472-2475
+api/bff-api/rest/v1/services/manager/manager-operations.yml
+  h_a041df4244d543 3060-3098,3147-3163,3166,3208,3215,3217-3219,3227,3232-3236,3238,3249,3256-3266
+api/main-api/rest/CHANGELOG.md
+  h_a041df4244d543 3-13
+api/main-api/rest/v1/components/common/error-components.yml
+  h_a041df4244d543 89,91,131,135,138-140,224,230,343-344
+api/main-api/rest/v1/components/scheduling/components.yml
+  h_a041df4244d543 215-217,229,1139-1141,1285-1297,1304-1305,1356-1358,1368,1385
+api/main-api/rest/v1/services/scheduling/scheduling-operations.yml
+  h_a041df4244d543 1017-1018,1020-1056,1095-1111,1114,1119-1174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6abc209d11fa2dc59d854bc6d1ed40966efe1f4a",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
