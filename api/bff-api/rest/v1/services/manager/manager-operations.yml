@@ -3026,7 +3026,7 @@ manager:
             application/problem+json:
               schema:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
-              example: {status: 400, detail: "1045 - planning is invalid"}
+              example: {status: 400, detail: "1045 - Planning is invalid"}
         '401':
           description: Authentication is required
           content:
@@ -3057,21 +3057,47 @@ manager:
 
   planning-scheduled-shifts:
     put:
-      summary: Replace all shifts in a draft weekly planning
-      description: >
-        Atomically replaces every assignment in the existing DRAFT planning addressed by
-        `planningId`. Send `version` from the latest manager planning response; a stale
-        version returns 409 without replacing any shifts. An empty array clears the planning.
-        Shift name and color come from the referenced business Shift, not the request.
-        Optional `segments` make an assignment a split shift. Omit `segments`, or send an
-        empty array, for a normal shift. A non-empty list has one or two segments, and
-        `startAt` and `endAt` are the envelope and must match the first start and the last
-        end. The
-        unpaid gap is reserved: envelopes of the same person that intersect are `400`
-        `1047`, including a shift placed inside that gap. Returns the updated manager
-        planning projection with a new version and recalculated aggregates. Net seconds
-        are the sum of the segment durations minus `breakMinutes`.
-        Requires an OWNER membership.
+      summary: Replace scheduled shifts in a draft or published planning
+      description: |
+        Passes through to the Main API and atomically replaces the complete scheduled-shift
+        collection of the planning addressed by `planningId`. Only `DRAFT` and `PUBLISHED`
+        plannings are writable. The supplied `version` is checked before planning status: a
+        mismatch is `409` `1088`; any other status (`CREATED`, `SOLVING`, `FAILED` or `ARCHIVED`)
+        is `409` `1099`. Requires `SCHEDULE_MANAGE` (`403` `1020`); a non-member receives the same
+        `1020`. An unavailable SCHEDULING feature is `403` `1155`.
+
+        `scheduledShifts` is the complete resulting collection, not a patch. An empty array removes
+        every assignment. For a `DRAFT` planning, submitted `id` values are ignored and every item
+        is treated as new. For a `PUBLISHED` planning, an `id` updates an existing assignment in
+        this planning; duplicate or foreign IDs are `400` `1100`. Omit `id` to create. An existing
+        assignment omitted from the collection is deleted. A row identical to its stored values,
+        including `segments`, is unchanged and bypasses published-action time checks. Replacing
+        shifts does not change `PUBLISHED` status.
+
+        For a `PUBLISHED` planning, action times are checked against the server's current instant.
+        A create (no `id`) must start in the future. An update is rejected if the old assignment
+        has ended; if it has started, `startAt` must stay unchanged, while `endAt` must be in the
+        future. A not-yet-started assignment cannot be moved to a past `startAt`. A delete is
+        allowed only while both the stored `startAt` and `endAt` are in the future. Invalid IDs or
+        action-time rules are `400` `1100`.
+
+        Omit `segments`, or send an empty array, for a normal assignment. A non-empty array has one
+        or two ordered segments; they must not overlap, must have a gap of at least one minute, and
+        must belong to the same logical day (only the last segment may cross midnight). The parent
+        `startAt` and `endAt` remain required and are the envelope: first segment start and last
+        segment end. A one-segment list must equal that envelope and represents a normal shift.
+        `breakMinutes` is separate from the unpaid gap and must be less than the sum of segment
+        durations. For a two-segment split, when the planning has an input snapshot with opening
+        intervals, each segment must fit inside them; without that data no such check is applied.
+        A segment-only change is still an update when the envelope stays the same. The gap is not
+        a separate request field: it is the interval between the first segment's `endAt` and the
+        second segment's `startAt`, so send both. Invalid segment data is `400` `1047`.
+
+        The gap is reserved. Same-person envelopes that overlap anywhere in the resulting planning,
+        including unchanged and past assignments, are `400` `1045`; back-to-back envelopes are
+        allowed. A different shift placed inside a split shift's gap is an overlap. Successful
+        replacement returns the updated manager planning projection with a new version and
+        recalculated aggregates. Net seconds are the sum of segment durations minus `breakMinutes`.
       tags: [Manager]
       operationId: replaceManagerPlanningScheduledShifts
       security: [{ bearerAuth: [] }]
@@ -3120,9 +3146,26 @@ manager:
                           endAt: "2026-10-05T14:00:00+02:00"
                         - startAt: "2026-10-05T18:00:00+02:00"
                           endAt: "2026-10-05T23:00:00+02:00"
+              publishedUpdate:
+                summary: Complete collection with one updated split assignment; omitted stored assignments are deleted
+                value:
+                  version: 5
+                  scheduledShifts:
+                    - id: 900
+                      userId: 42
+                      jobRoleId: 7
+                      shiftId: 22
+                      startAt: "2027-01-11T10:00:00+01:00"
+                      endAt: "2027-01-11T23:30:00+01:00"
+                      breakMinutes: 30
+                      segments:
+                        - startAt: "2027-01-11T10:00:00+01:00"
+                          endAt: "2027-01-11T14:00:00+01:00"
+                        - startAt: "2027-01-11T18:00:00+01:00"
+                          endAt: "2027-01-11T23:30:00+01:00"
       responses:
         '200':
-          description: Draft planning assignments replaced
+          description: DRAFT or PUBLISHED planning assignments replaced; the planning status is preserved
           content:
             application/json:
               schema:
@@ -3164,16 +3207,18 @@ manager:
                 publishedAt: null
                 hasCoverageWarnings: false
         '400':
-          description: Invalid planning or scheduled shift
+          description: Invalid planning (`1045`), segment data (`1047`), or published assignment ID/action time (`1100`)
           content:
             application/problem+json:
               schema:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
               examples:
                 invalidPlanning:
-                  value: {status: 400, detail: "1045 - planning is invalid"}
+                  value: {status: 400, detail: "1045 - Planning is invalid"}
                 invalidShift:
-                  value: {status: 400, detail: "1047 - scheduled shift is invalid"}
+                  value: {status: 400, detail: "1047 - Scheduled shift is invalid"}
+                invalidPublishedChange:
+                  value: {status: 400, detail: "1100 - Planning shift's do not meet requirements"}
         '401':
           description: Authentication is required
           content:
@@ -3181,14 +3226,18 @@ manager:
               schema:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
         '403':
-          description: Authenticated user is not an OWNER of the business
+          description: Missing SCHEDULE_MANAGE permission or SCHEDULING feature unavailable
           content:
             application/problem+json:
               schema:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
-              example: {status: 403, detail: "1020 - user is not the owner of business"}
+              examples:
+                permissionDenied:
+                  value: {status: 403, detail: "1020 - user lacks permission SCHEDULE_MANAGE in business"}
+                featureUnavailable:
+                  value: {status: 403, detail: "1155 - business feature SCHEDULING is not available"}
         '404':
-          description: Business, planning or referenced job role not found
+          description: Business or referenced job role not found
           content:
             application/problem+json:
               schema:
@@ -3196,21 +3245,27 @@ manager:
               examples:
                 businessNotFound:
                   value: {status: 404, detail: "1006 - business does not exist"}
-                planningNotFound:
-                  value: {status: 404, detail: "1046 - planning not found"}
                 jobRoleNotFound:
                   value: {status: 404, detail: "1034 - job role not found"}
         '409':
-          description: Planning is not editable or has been modified concurrently
+          description: Supplied planning version is stale (`1088`) or planning status is not writable (`1099`)
           content:
             application/problem+json:
               schema:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
               examples:
-                notEditable:
-                  value: {status: 409, detail: "1096 - planning scheduled shifts can only be replaced while the planning is in DRAFT"}
                 staleVersion:
-                  value: {status: 409, detail: "1049 - resource was modified concurrently"}
+                  value: {status: 409, detail: "1088 - planning version mismatch"}
+                statusNotWritable:
+                  value: {status: 409, detail: "1099 - Planning cannot be updated due to its status"}
+        '500':
+          description: A missing planning ID or planning from another business currently returns a code-free generic 500 from Main.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
+              example: {status: 500, detail: "Something went wrong"}
+      x-functional-errors: [1006, 1020, 1034, 1045, 1047, 1088, 1099, 1100]
 
   publish-planning:
     put:

@@ -1176,7 +1176,7 @@ worker:
             application/problem+json:
               schema:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
-              example: {status: 400, detail: "1045 - planning is invalid"}
+              example: {status: 400, detail: "1045 - Planning is invalid"}
         '404':
           description: Business membership or member-visible planning not found
           content:

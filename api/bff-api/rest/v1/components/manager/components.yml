@@ -2201,7 +2201,8 @@ components:
           minimum: 0
           description: >
             Planned break of the shift, in minutes. It does not include the unpaid
-            gap between segments.
+            gap between segments, and must be strictly less than the sum of the
+            segment durations.
           example: 30
         segments:
           type: array
@@ -2336,21 +2337,26 @@ components:
     ManagerScheduledShiftRequestDTO:
       type: object
       description: >
-        Manual assignment; shift name and color are captured from the business
-        Shift. `startAt` and `endAt` are the envelope. Optional `segments` makes
-        this a split shift. Omit `segments`, or send an empty array, for a
-        normal shift. One or two elements is a split shift. The domain
-        validates 1–2 segments only when the list is not empty.
-        The gap is reserved: the same person cannot hold
-        another shift inside the envelope (`400` `1047`).
+        One assignment in the complete replacement collection. For a DRAFT
+        planning, the server ignores `id` and treats every item as new. For a
+        PUBLISHED planning, `id` updates an existing assignment in that planning;
+        omit it to create. An existing assignment omitted from the collection is
+        deleted. Duplicate or foreign IDs and invalid published action times are
+        `400` `1100`. Shift name and color use the stored snapshot when `shiftId`
+        is unchanged, and the current business Shift when it changes.
+        `startAt` and `endAt` are the envelope. Optional `segments` makes this a
+        split shift. Omit `segments`, or send an empty array, for a normal shift.
+        One or two elements is a split shift; the domain validates 1–2 segments
+        only when the list is not empty. A same-person envelope overlap, including
+        a different shift placed inside the gap, is `400` `1045`.
       properties:
         id:
           type: integer
           format: int64
           minimum: 1
           description: >
-            Optional scheduled-shift ID returned in the planning response;
-            omit for a new assignment.
+            For a PUBLISHED planning, the scheduled-shift ID to update; omit to
+            create. For a DRAFT planning the server ignores this property.
           example: 900
         userId:
           type: integer
@@ -2381,7 +2387,8 @@ components:
           minimum: 0
           description: >
             Planned break of the shift, in minutes. It does not include the unpaid
-            gap between segments.
+            gap between segments, and must be strictly less than the sum of the
+            segment durations.
           example: 30
         segments:
           type: array
@@ -2398,7 +2405,9 @@ components:
 
     ManagerReplacePlanningScheduledShiftsRequestDTO:
       type: object
-      description: Complete replacement of a DRAFT planning's assignments.
+      description: >-
+        Complete replacement of the assignments in a DRAFT or PUBLISHED planning.
+        The supplied version is checked before status validation.
       properties:
         version:
           type: integer
@@ -2408,7 +2417,7 @@ components:
           example: 3
         scheduledShifts:
           type: array
-          description: Complete collection; an empty array removes every assignment.
+          description: Complete replacement collection; an empty array removes every assignment.
           items:
             $ref: "#/components/schemas/ManagerScheduledShiftRequestDTO"
       required: [version, scheduledShifts]
@@ -2418,7 +2427,9 @@ components:
       description: >
         Stable weekly planning response for CREATED, SOLVING, DRAFT, PUBLISHED, ARCHIVED, and
         FAILED. DRAFT is editable and unpublished, whether created manually or by the solver;
-        manually created drafts have no requirements. ARCHIVED is historical and read-only.
+        PUBLISHED assignments may also be replaced under the published create/update/delete time
+        rules, while the planning remains published and its requirements stay immutable. Manually
+        created drafts have no requirements. ARCHIVED is historical and read-only.
         Requirements use local wall-clock
         net shift duration (sum of segment durations minus `breakMinutes`) multiplied by target
         staffing demand; assignments use that same net duration. The unpaid gap is not included.
@@ -2434,7 +2445,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Aggregate version required to replace draft assignments.
+          description: Aggregate version required to replace DRAFT or PUBLISHED assignments.
           example: 3
         businessId:
           type: integer
@@ -2458,7 +2469,10 @@ components:
           example: "2025-08-03"
         status:
           type: string
-          description: CREATED is awaiting solver submission; DRAFT is editable and unpublished; ARCHIVED is historical and read-only
+          description: >-
+            CREATED awaits solver submission; DRAFT is editable and unpublished; PUBLISHED
+            assignments can be replaced under the published time rules while the planning stays
+            published; ARCHIVED is historical and read-only.
           enum: [CREATED, SOLVING, DRAFT, PUBLISHED, ARCHIVED, FAILED]
           example: SOLVING
         failureReason:

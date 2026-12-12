@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.139 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change until approved. `info.version` stays `0.0.125`. Documents the MIC scheduled-shift replacement behavior confirmed on `origin/develop` `f10280af` (FLO-132); no backend behavior is changed here.
+
+### Changed
+
+- `replacePlanningScheduledShifts` is documented for both DRAFT and PUBLISHED planning. The complete `scheduledShifts` collection is replaced: DRAFT ignores submitted IDs; for PUBLISHED, `id` updates an assignment, no `id` creates one, and an omitted stored assignment is deleted. Identical assignments, including `segments`, remain unchanged. Version mismatch (`1088`) is checked before writable status; only DRAFT/PUBLISHED are accepted, and other states return `1099`.
+- PUBLISHED create/update/delete time restrictions are specified against server time. `SCHEDULE_MANAGE` is the permission (`1020`); unavailable SCHEDULING is `1155`. Published shift updates do not change planning status.
+- Segment rules and envelope semantics are aligned: one or two ordered segments, matching parent envelope, minimum one-minute gap, only the last segment may cross midnight, and `breakMinutes` is separate from the unpaid gap. Invalid segment data is `1047`; same-person envelope overlap in the complete resulting planning, including unchanged/past assignments, is `1045`; published ID/action violations are `1100`.
+- Codes `1099` and `1100` are added to the catalog. MIC currently reuses numeric `1100` for both `PLANNING_INVALID_SHIFTS` (400) and `BLOCKED_WORKLOG_ACTION` (403); consumers must consider status and detail. The prior `1046` planning-not-found mapping is removed from this operation: source inspection shows a missing or cross-business planning reaches the generic 500 handler (`Something went wrong`), but this path has not been exercised by an integration test. `1096` remains reserved as a legacy code and is no longer listed for this operation.
+
 ## 0.0.138 (proposal, pending approval)
 
 Spec only. No repository tag is created by this change until approved. `info.version` stays `0.0.122`, the same as the other unpublished proposals. Optional reason for the management time correction (FLO-79).

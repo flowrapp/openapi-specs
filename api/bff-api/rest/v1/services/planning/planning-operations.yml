@@ -647,8 +647,8 @@ planning:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
               examples:
                 invalidWeek:
-                  summary: "1045 - planning is invalid"
-                  value: {status: 400, detail: "1045 - planning is invalid"}
+                  summary: "1045 - Planning is invalid"
+                  value: {status: 400, detail: "1045 - Planning is invalid"}
         '401':
           description: No authenticated session
         '403':

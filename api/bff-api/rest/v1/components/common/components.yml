@@ -290,7 +290,9 @@ components:
         The parent `segments` array, when non-empty, has one or two items,
         ordered by `startAt`, non-overlapping, with a gap of at least one
         minute, on the same logical day. Only the last segment may cross
-        midnight. Each segment must lie inside the day's opening intervals.
+        midnight. For a two-segment split, when the planning has an input snapshot
+        with opening intervals, each segment must lie inside them; without that
+        data no opening-hours check is applied.
         The parent `startAt` and `endAt` are the envelope and stay required.
         On `ManagerScheduledShiftRequestDTO` and `ShiftChangeProposalWindowDTO`,
         omit `segments`, or send an empty array, for a normal shift. One
@@ -300,7 +302,7 @@ components:
         (`durationSeconds`, `netSeconds`, `plannedSeconds`) are the sum of the
         segment durations minus `breakMinutes`, never negative. The gap is
         reserved: the same person cannot hold another shift inside the
-        envelope (`400` `1047` on a draft replace, `SHIFT_OVERLAP` on a
+        envelope (`400` `1045` on a scheduled-shift replace, `SHIFT_OVERLAP` on a
         shift-change proposal). A split shift is exchanged or corrected whole.
       properties:
         startAt:

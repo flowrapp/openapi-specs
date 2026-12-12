@@ -1006,7 +1006,7 @@ attendance:
             application/problem+json:
               schema:
                 $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
-              example: {status: 400, detail: '1047 - scheduled shift is invalid'}
+              example: {status: 400, detail: '1047 - Scheduled shift is invalid'}
         '401':
           description: Unauthorized.
         '403':
