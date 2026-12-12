@@ -1047,7 +1047,10 @@ planning:
         envelope and represents a normal shift. `breakMinutes` is separate from the unpaid gap and
         must be less than the sum of segment durations. For a two-segment split, when the planning
         has an input snapshot with opening intervals, each segment must fit inside those intervals;
-        without that data no such check is applied. Invalid segment data is `400` `1047`.
+        without that data no such check is applied. A segment-only change is still an update when
+        the envelope stays the same. The gap is not a separate request field: it is the interval
+        between the first segment's `endAt` and the second segment's `startAt`, so send both.
+        Invalid segment data is `400` `1047`.
 
         The gap is reserved, not another assignment window: validation checks overlaps across the
         entire resulting planning, including unchanged and past assignments. Same-person envelopes
