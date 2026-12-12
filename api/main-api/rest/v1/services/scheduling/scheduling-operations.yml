@@ -1469,7 +1469,7 @@ planning:
             application/problem+json:
               schema:
                 $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
-              example: {status: 400, detail: "1045 - planning is invalid"}
+              example: {status: 400, detail: "1045 - Planning is invalid"}
         '404':
           description: Business membership or member-visible planning not found
           content:
@@ -1791,7 +1791,7 @@ planning:
                 $ref: "../../components/common/error-components.yml#/components/schemas/ProblemDetail"
               examples:
                 NOT_A_MONDAY:
-                  value: {status: 400, detail: "1045 - planning is invalid"}
+                  value: {status: 400, detail: "1045 - Planning is invalid"}
         '403': {$ref: '../../components/scheduling/components.yml#/components/responses/Forbidden'}
         '404': {$ref: '../../components/scheduling/components.yml#/components/responses/NotFound'}
       x-functional-errors: [1006, 1020, 1045]

@@ -3026,7 +3026,7 @@ manager:
             application/problem+json:
               schema:
                 $ref: '../../components/common/components.yml#/components/schemas/ProblemDetail'
-              example: {status: 400, detail: "1045 - planning is invalid"}
+              example: {status: 400, detail: "1045 - Planning is invalid"}
         '401':
           description: Authentication is required
           content:
