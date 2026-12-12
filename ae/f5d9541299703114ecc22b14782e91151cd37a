@@ -1,0 +1,24 @@
+api/bff-api/rest/v1/services/attendance/attendance-operations.yml
+  h_a041df4244d543 2440
+api/bff-api/rest/v1/services/manager/manager-operations.yml
+  h_a041df4244d543 3029
+api/bff-api/rest/v1/services/planning/planning-operations.yml
+  h_a041df4244d543 650-651
+api/bff-api/rest/v1/services/worker/worker-operations.yml
+  h_a041df4244d543 1179
+api/main-api/rest/v1/services/attendance/attendance-operations.yml
+  h_a041df4244d543 1009
+api/main-api/rest/v1/services/scheduling/scheduling-operations.yml
+  h_a041df4244d543 1472,1794
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "aef5d9541299703114ecc22b14782e91151cd37a",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
