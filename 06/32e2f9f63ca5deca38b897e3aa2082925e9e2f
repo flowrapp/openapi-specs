@@ -1,0 +1,16 @@
+api/bff-api/rest/v1/services/manager/manager-operations.yml
+  h_a041df4244d543 3092-3094
+api/main-api/rest/v1/services/scheduling/scheduling-operations.yml
+  h_a041df4244d543 1050-1053
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0632e2f9f63ca5deca38b897e3aa2082925e9e2f",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
