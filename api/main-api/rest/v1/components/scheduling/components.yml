@@ -212,8 +212,9 @@ components:
         by `startAt`, non-overlapping, with a gap of at least one minute, on the
         same logical day (the local date of the first segment's start). Only the
         last segment may cross midnight, with the same bound as the envelope
-        `endAt`. Each segment must lie inside the day's opening intervals; the
-        check is per segment. The parent `startAt` and `endAt` are the envelope
+        `endAt`. For a two-segment split, when the planning has an input snapshot
+        with opening intervals, each segment must fit inside them; without that
+        data no opening-hours check is applied. The parent `startAt` and `endAt` are the envelope
         (first start, last end) and stay required. On `ScheduledShiftRequestDTO`
         and `ShiftChangeProposalWindowDTO`, omit `segments`, or send an empty
         array, for a normal shift. One segment equal to the envelope is also a
@@ -225,7 +226,7 @@ components:
         is reserved: overlap for the same person uses the envelope
         (`left.endAt > right.startAt`, end exclusive, so back-to-back shifts are
         allowed). Another shift of that person placed inside the gap is `400`
-        `1047` on a draft replace and a `SHIFT_OVERLAP` warning on a shift-change
+        `1045` on a scheduled-shift replace and a `SHIFT_OVERLAP` warning on a shift-change
         proposal. A split shift is exchanged or corrected as a whole; both
         segments travel together. The shift-change fingerprint includes
         `segments`, not only the envelope.
@@ -1135,7 +1136,9 @@ components:
       description: >
         Planning lifecycle state: CREATED, SOLVING, DRAFT, PUBLISHED, ARCHIVED, or terminal FAILED.
         DRAFT is editable and unpublished; it may be created manually or result from automatic solving.
-        ARCHIVED is previously published history.
+        PUBLISHED assignments may also be replaced under the published create/update/delete time
+        rules of `replacePlanningScheduledShifts`; the planning stays published and its requirements
+        remain immutable. ARCHIVED is previously published history and read-only.
         FAILED exposes only a sanitized failure reason.
       enum: [CREATED, SOLVING, DRAFT, PUBLISHED, ARCHIVED, FAILED]
 
@@ -1279,22 +1282,27 @@ components:
     ScheduledShiftRequestDTO:
       type: object
       description: >
-        One manual assignment. Presentation metadata is resolved and captured by
-        the server from shiftId. `startAt` and `endAt` are the envelope. Optional
-        `segments` (see `ScheduledShiftSegmentDTO`) makes this a split shift.
-        Omit `segments`, or send an empty array, for a normal shift. One or two
-        elements is a split shift. The domain validates 1–2 segments only when
-        the list is not empty.
-        The gap between segments is reserved: the same person cannot hold another
-        shift inside the envelope (`400` `1047`).
+        One assignment in the complete replacement collection. For a DRAFT
+        planning, the server ignores `id` and treats every item as new. For a
+        PUBLISHED planning, `id` updates an existing assignment in that planning;
+        omit it to create. An existing assignment omitted from the collection is
+        deleted. Duplicate or foreign IDs and invalid published action times are
+        `400` `1100`. Presentation metadata is captured from the shift snapshot
+        when `shiftId` is unchanged, and from the current business Shift when it
+        changes. `startAt` and `endAt` are the envelope. Optional `segments`
+        (`ScheduledShiftSegmentDTO`) makes this a split shift. Omit `segments`,
+        or send an empty array, for a normal shift. One or two elements is a split
+        shift. The domain validates 1–2 segments only when the list is not empty.
+        The gap between segments is reserved: a same-person envelope overlap,
+        including a shift inside the gap, is `400` `1045`.
       properties:
         id:
           type: integer
           format: int64
           minimum: 1
           description: >
-            Optional scheduled-shift ID returned in the planning response;
-            omit for a new assignment.
+            For a PUBLISHED planning, the scheduled-shift ID to update; omit to
+            create. For a DRAFT planning the server ignores this property.
           example: 900
         userId:
           type: integer
@@ -1345,7 +1353,9 @@ components:
 
     ReplacePlanningScheduledShiftsRequestDTO:
       type: object
-      description: Complete replacement of the scheduled shifts in an editable draft planning.
+      description: >-
+        Complete replacement of the scheduled shifts in a DRAFT or PUBLISHED planning.
+        The supplied version is checked before status validation.
       properties:
         version:
           type: integer
@@ -1355,7 +1365,7 @@ components:
           example: 3
         scheduledShifts:
           type: array
-          description: Complete replacement collection; an empty array removes all draft shifts.
+          description: Complete replacement collection; an empty array removes every assignment.
           items:
             $ref: "#/components/schemas/ScheduledShiftRequestDTO"
       required: [version, scheduledShifts]
@@ -1372,7 +1382,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Aggregate version required when replacing draft scheduled shifts.
+          description: Aggregate version required when replacing DRAFT or PUBLISHED scheduled shifts.
         businessId:
           type: integer
           format: int64

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.136 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.139 (proposal). No repository tag is created by this change until approved. `info.version` stays `0.0.119`. Documents the BFF pass-through of scheduled-shift replacement for DRAFT and PUBLISHED planning (FLO-132); no BFF or backend behavior is changed here.
+
+### Changed
+
+- `replaceManagerPlanningScheduledShifts` now mirrors Main's full-collection semantics and PUBLISHED create/update/delete time rules. The request keeps `version` plus `scheduledShifts`; each assignment supports one or two offset-aware `segments`, with `startAt`/`endAt` as the required envelope. The unpaid gap is derived from the segment endpoints, reserved against other shifts of the same person, and is distinct from `breakMinutes`.
+- Permission and errors align with Main: `SCHEDULE_MANAGE` (`1020`), feature unavailable (`1155`), version mismatch (`1088`), non-writable status (`1099`), invalid resulting schedule (`1045`), invalid segment (`1047`), and invalid published assignment/action (`1100`). Numeric `1100` is overloaded by MIC across a 400 planning error and a 403 clocking error; callers must consider status and detail.
+- A missing or cross-business planning ID currently reaches Main's generic 500 handler rather than 404 `1046`, based on source inspection only; no integration test has exercised this path.
+
 ## 0.0.135 (proposal, pending approval)
 
 Spec only. Depends on Main API 0.0.138 (proposal). No repository tag is created by this change until approved. `info.version` stays `0.0.116`, the same as the other unpublished proposals. Optional reason in the manager time correction (FLO-79).
