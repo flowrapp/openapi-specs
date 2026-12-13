@@ -38,6 +38,46 @@ components:
         - day
         - seconds
 
+    BusinessAttendanceHoursDTO:
+      type: object
+      additionalProperties: false
+      description: >
+        One consistent-snapshot pair of worked-hour totals for one user and one business-local
+        calendar day. The two buckets are mutually exclusive for each worklog at the snapshot.
+      properties:
+        userId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 5
+        businessId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 101
+        day:
+          type: string
+          format: date
+          description: Business-local date of clock-in, using the business time zone.
+          example: "2026-08-27"
+        clockedSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            Net seconds of closed worklogs whose status is CONFIRMED or APPROVED in the
+            same snapshot. Pending, rejected and open worklogs do not count.
+          example: 0
+        pendingReviewSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >
+            Net seconds of closed worklogs whose status is PENDING_RECONCILIATION or
+            PENDING_REVIEW in the same snapshot. This bucket is separate from clockedSeconds.
+          example: 3600
+      required: [userId, businessId, day, clockedSeconds, pendingReviewSeconds]
+
     WorkedHoursReportPeriodTypeDTO:
       type: string
       description: |

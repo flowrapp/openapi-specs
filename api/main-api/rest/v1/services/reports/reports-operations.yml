@@ -131,6 +131,126 @@ reports:
         - 1006
         - 1020
 
+  business-attendance-hours:
+    get:
+      summary: Get coherent attendance-hour totals by user and day
+      description: |
+        Returns daily work-hour totals by user for one inclusive business-local date range.
+        Unlike `getBusinessReports`, this operation returns confirmed and pending seconds together
+        from one consistent snapshot of the current worklog state. A worklog is counted in exactly
+        one bucket at that snapshot, so a status transition cannot appear in both totals or in
+        neither. The response is not composed from independently refreshed report summaries.
+
+        `clockedSeconds` includes closed worklogs in CONFIRMED or APPROVED. `pendingReviewSeconds`
+        includes closed worklogs in PENDING_RECONCILIATION or PENDING_REVIEW. Open and REJECTED
+        worklogs count in neither. Both values are net of effective closed breaks and attributed to
+        the business-local calendar day of clock-in.
+
+        `jobRoleId` uses the existing report attribution rule: a matched worklog uses the job role
+        stored on its scheduled shift; an unmatched or ambiguous worklog uses the member's contract
+        in force on that business-local date. `userIds` and `jobRoleId` are combined with AND.
+        No matching worklogs returns `200` with an empty array. A caller needs REPORTS_VIEW.
+
+        This is an additive operation for consumers that need both status buckets at one read point.
+        `getBusinessReports` and its `reviewStatus` behavior are unchanged.
+      tags:
+        - Reports
+      operationId: getBusinessAttendanceHours
+      security:
+        - basicAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          description: ID of the business
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: from
+          in: query
+          required: true
+          description: First inclusive business-local date (YYYY-MM-DD).
+          schema:
+            type: string
+            format: date
+            example: "2026-08-24"
+        - name: to
+          in: query
+          required: true
+          description: Last inclusive business-local date (YYYY-MM-DD).
+          schema:
+            type: string
+            format: date
+            example: "2026-08-30"
+        - name: userIds
+          in: query
+          required: false
+          style: form
+          explode: true
+          description: >
+            Restricts results to these business members. Repeat for several ids. Omit for
+            the whole business. Combined with `jobRoleId` using AND.
+          schema:
+            type: array
+            uniqueItems: true
+            items:
+              type: integer
+              format: int64
+              minimum: 1
+            example: [5, 12]
+        - name: jobRoleId
+          in: query
+          required: false
+          description: >
+            Restricts seconds using the same attribution as `getBusinessReports`: the stored
+            scheduled-shift role for matched worklogs, or the contract in force on the
+            business-local clock-in date for unmatched and ambiguous worklogs. A role from
+            another business or with no matching worklog returns an empty array.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            example: 10
+      responses:
+        '200':
+          description: One pair of status totals per user and business-local day; empty when none match.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '../../components/reports/components.yml#/components/schemas/BusinessAttendanceHoursDTO'
+              examples:
+                pendingAfterAcceptance:
+                  summary: One hour appears in the pending bucket at this read snapshot
+                  value:
+                    - {userId: 5, businessId: 101, day: "2026-08-27", clockedSeconds: 0, pendingReviewSeconds: 3600}
+                confirmedAfterApproval:
+                  summary: The same hour appears in the confirmed bucket at a later snapshot
+                  value:
+                    - {userId: 5, businessId: 101, day: "2026-08-27", clockedSeconds: 3600, pendingReviewSeconds: 0}
+        '400':
+          description: Invalid date range, user IDs, or job role.
+        '401':
+          description: Unauthorized.
+        '403':
+          description: Caller lacks REPORTS_VIEW in the business.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              example: {status: 403, detail: "1020 - user lacks permission REPORTS_VIEW in business"}
+        '404':
+          description: Business not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../../components/common/error-components.yml#/components/schemas/ProblemDetail'
+              example: {status: 404, detail: "1006 - business does not exist"}
+      x-functional-errors: [1006, 1020]
+
   business-worked-hours-report-pdf:
     get:
       summary: Export the business worked hours report as PDF or CSV

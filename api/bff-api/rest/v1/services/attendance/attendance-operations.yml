@@ -10,11 +10,13 @@ attendance:
 
         Main API calls:
         1. Stage 0: `getUserBusinesses` (`GET /api/v1/businesses`), for ATTENDANCE_VIEW (otherwise 403 1020; not a member: 403 1015; ATTENDANCE unavailable: 403 1155) and the business time zone.
-        2. Stage 1, one `parZip` (9 calls, at most 8 in flight):
-           - `getBusinessReports` (`GET /api/v1/businesses/{businessId}/reports?from&to&userIds`), the
-             reportable seconds (CONFIRMED + APPROVED) per person and day;
-           - `getBusinessReports` with `reviewStatus=PENDING_RECONCILIATION&reviewStatus=PENDING_REVIEW`, the
-             pending seconds per person and day;
+        2. Stage 1, one `parZip` (8 calls, all at most 8 in flight):
+           - `getBusinessAttendanceHours`
+             (`GET /api/v1/businesses/{businessId}/reports/attendance-hours?from&to&userIds&jobRoleId`),
+             both reportable (CONFIRMED + APPROVED) and pending
+             (PENDING_RECONCILIATION + PENDING_REVIEW) seconds per person and day from one
+             consistent worklog-state snapshot. The BFF maps these to the existing
+             `clockedSeconds` and `pendingReviewSeconds` fields; the mobile DTO is unchanged;
            - one `getDailyAttendance` (`GET /api/v1/businesses/{businessId}/attendance?date&userIds`) of the
              selected day only, for the clock-in and clock-out of that day's rows, their warnings and
              their `detailRef`. It is not the source of planned seconds;
@@ -60,6 +62,10 @@ attendance:
 
         clocked = reportable (CONFIRMED + APPROVED), per person, day and week; pending apart in
         `pendingReviewSeconds` (BFF 0.0.106; up to 0.0.105 clocked = reportable + pending).
+        Both buckets come from the same `getBusinessAttendanceHours` snapshot, avoiding the mixed
+        totals possible when the two status-filtered `getBusinessReports` calls straddle a status
+        transition. Other Main reads in this response (attendance detail, schedule and incidents)
+        remain independent; this does not promise a cross-resource snapshot.
         `unjustifiedIncidentCount` is required and not nullable: ATTENDANCE implies SCHEDULING, and a
         caller who passes ATTENDANCE_VIEW has ATTENDANCE. It counts OPEN incidents whose justification
         is null, anchored like the inbox (shift start for SHIFT or a MATCHED match, otherwise the
@@ -578,9 +584,11 @@ attendance:
 
         Main API calls:
         1. Stage 0: `getUserBusinesses` (`GET /api/v1/businesses`), for ATTENDANCE_VIEW (otherwise 403 1020; not a member: 403 1015; ATTENDANCE unavailable: 403 1155) and the business time zone.
-        2. Stage 1, at most 9 calls, at most 8 in flight:
-           - two `getBusinessReports` for `from`..`to` of the month (CONFIRMED + APPROVED, and
-             `reviewStatus=PENDING_RECONCILIATION&reviewStatus=PENDING_REVIEW`);
+        2. Stage 1, at most 8 calls, at most 8 in flight:
+           - one `getBusinessAttendanceHours` for `from`..`to` of the month, returning both
+             CONFIRMED + APPROVED and PENDING_RECONCILIATION + PENDING_REVIEW seconds by user/day
+             from the same snapshot; the BFF maps them to the unchanged `clockedSeconds` and
+             `pendingReviewSeconds` fields;
            - at most six `getBusinessTeamSchedule`
              (`GET /api/v1/businesses/{businessId}/team-schedules/{weekStart}`), one per ISO
              week that touches the month;

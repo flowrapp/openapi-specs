@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.137 (proposal, pending approval)
+
+Spec only. Depends on Main API 0.0.140 (proposal). No repository tag is created by this change until approved. `info.version` stays `0.0.119`. `getAttendanceHours` and `getAttendanceMonth` use one Main `getBusinessAttendanceHours` read for both time buckets. The public BFF DTOs and mobile contract do not change; `getBusinessReports` semantics are untouched.
+
+### Changed
+
+- Hours and Month replace two independently filtered `getBusinessReports` calls with one date-range call returning `clockedSeconds` and `pendingReviewSeconds` per user/day from one coherent worklog-state snapshot. Existing filters, business-local clock-in date, job-role attribution, break deduction and status inclusion rules are preserved. Other reads in the BFF composite remain independent, so this is not a cross-resource snapshot guarantee.
+
 ## 0.0.136 (proposal, pending approval)
 
 Spec only. Depends on Main API 0.0.139 (proposal). No repository tag is created by this change until approved. `info.version` stays `0.0.119`. Documents the BFF pass-through of scheduled-shift replacement for DRAFT and PUBLISHED planning (FLO-132); no BFF or backend behavior is changed here.
