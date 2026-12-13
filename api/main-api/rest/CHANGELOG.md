@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.140 (proposal, pending approval)
+
+Spec only. No repository tag is created by this change until approved. `info.version` stays `0.0.125`. Adds `getBusinessAttendanceHours`, an additive read that returns reportable and pending worked seconds by user and business-local day from one consistent worklog-state snapshot. Existing `getBusinessReports` and its `reviewStatus` semantics are unchanged.
+
+### Added
+
+- `GET /api/v1/businesses/{businessId}/reports/attendance-hours` (`getBusinessAttendanceHours`) with inclusive `from`/`to`, optional `userIds`, and optional `jobRoleId`. Each result includes `clockedSeconds` (CONFIRMED + APPROVED) and `pendingReviewSeconds` (PENDING_RECONCILIATION + PENDING_REVIEW), net of effective closed breaks and attributed by business-local clock-in date.
+- The two buckets are mutually exclusive per worklog at one consistent snapshot. Open and REJECTED worklogs count in neither. Job-role attribution and filtering match existing report rules for matched, unmatched, and ambiguous worklogs. Requires `REPORTS_VIEW`; no change to `getBusinessReports`.
+
 ## 0.0.139 (proposal, pending approval)
 
 Spec only. No repository tag is created by this change until approved. `info.version` stays `0.0.125`. Documents the MIC scheduled-shift replacement behavior confirmed on `origin/develop` `f10280af` (FLO-132); no backend behavior is changed here.

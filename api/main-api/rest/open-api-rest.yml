@@ -35,7 +35,7 @@ info:
     | getRecurringSchedules, getRecurringSchedule, getEffectiveRecurringSchedule, getScheduleExceptions, getBusinessShifts, getBusinessShift, getPlannings, getPlanning, getPlanningSettings, getPlanningGeneration, getPlanningGenerationInput | SCHEDULE_VIEW |
     | recurring schedule, schedule exception, shift, job role and planning settings writes; createDraftPlanning, replacePlanningScheduledShifts, publishPlanning, deleteDraftPlanning, requestPlanningGeneration | SCHEDULE_MANAGE |
     | approveShiftExchangeRequest, approveScheduleChangeRequest, createScheduleChangeRequest, cancelScheduleChangeRequest, reviewer view and reviewer rejection of shift-change requests | SHIFT_CHANGES_APPROVE |
-    | getBusinessReports, getWeeklyHoursReport | REPORTS_VIEW |
+    | getBusinessReports, getBusinessAttendanceHours, getWeeklyHoursReport | REPORTS_VIEW |
     | exportBusinessWorkedHoursReportPdf, requestBusinessWorkedHoursReport, getBusinessWorkedHoursMonths, getBusinessWorkedHoursRange, getBusinessWorkedHoursPeople | REPORTS_EXPORT |
     | business and per-member auto-clocking and geofencing settings (read and write), updateBusinessWorklogSettings, updateAttendanceTolerance | CLOCKING_SETTINGS_MANAGE |
     | updateBusinessProfile, updateBusinessGeofence, createBusinessGeofenceZone, replaceBusinessGeofenceZone, deleteBusinessGeofenceZone | BUSINESS_EDIT |
@@ -298,6 +298,8 @@ paths:
       ekly-hours"
   "/api/v1/businesses/{businessId}/reports":
     $ref: "v1/services/reports/reports-operations.yml#/reports/business-reports"
+  "/api/v1/businesses/{businessId}/reports/attendance-hours":
+    $ref: "v1/services/reports/reports-operations.yml#/reports/business-attendance-hours"
   "/api/v1/businesses/{businessId}/reports/worked-hours":
     $ref: "v1/services/reports/reports-operations.yml#/reports/request-business-worked-hours-report"
   "/api/v1/businesses/{businessId}/reports/worked-hours.pdf":
