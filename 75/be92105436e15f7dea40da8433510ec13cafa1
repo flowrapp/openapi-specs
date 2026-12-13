@@ -1,0 +1,27 @@
+api/bff-api/rest/CHANGELOG.md
+  s_3afbf4540816f4::t_43ee8ac6a8057c 3-10
+api/main-api/rest/CHANGELOG.md
+  s_3afbf4540816f4::t_533f178125562b 3-11
+api/main-api/rest/open-api-rest.yml
+  s_3afbf4540816f4::t_1441fce5d093ab 38,301-302
+api/main-api/rest/v1/components/reports/components.yml
+  s_3afbf4540816f4::t_19a005df2a3051 41-80
+api/main-api/rest/v1/services/reports/reports-operations.yml
+  s_3afbf4540816f4::t_8de46fdf7ad15f 134-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "75be92105436e15f7dea40da8433510ec13cafa1",
+  "prompts": {},
+  "sessions": {
+    "s_3afbf4540816f4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ecc-06e2-76a2-ab7e-1fa5491c898a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
