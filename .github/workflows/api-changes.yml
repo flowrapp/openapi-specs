@@ -49,6 +49,9 @@ jobs:
       - name: Validate x-functional-errors codes
         run: node scripts/validate-error-codes.js
 
+      - name: Validate geofence event compatibility
+        run: node scripts/validate-geofence-event-contract.js
+
   lint:
     name: API Linting
     needs: [validate, validate-error-codes]
