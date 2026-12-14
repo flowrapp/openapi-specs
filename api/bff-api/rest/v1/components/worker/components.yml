@@ -283,9 +283,9 @@ components:
             backend WILL clock in and out automatically from the device geofence events
             (`PUT /api/v1/worker/businesses/{businessId}/geofence-events/{eventId}`); it does not know the device
             state, so the app shows the label only when `effectiveEnabled` is true AND its own geofence is
-            registered with location permission «Always». The backend only clocks in automatically when the
-            worker has exactly one published segment within 30 minutes of the dwell event
-            (the gap of a split shift does not match), and clocks out on the exit event.
+            registered with location permission «Always». An eligible ENTER can lead to automatic
+            clock-in after the server's entry wait; EXIT can lead to clock-out after its exit wait.
+            DWELL is accepted for diagnostics only and does not change visit state or worklogs.
             This version does not auto-close a worklog when a segment ends. Not tied to
             `date`: it is the current setting.
           $ref: '../settings/components.yml#/components/schemas/CurrentUserAutoClockingSettingsDTO'
@@ -474,7 +474,9 @@ components:
           example: 9
         type:
           type: string
-          description: ENTER when entering, DWELL while still inside, or EXIT when leaving the geofence
+          description: >-
+            ENTER when entering, DWELL while still inside, or EXIT when leaving the geofence.
+            DWELL is accepted for diagnostics only; it does not change visit state or worklogs.
           enum: [ENTER, DWELL, EXIT]
           example: ENTER
         occurredAt:

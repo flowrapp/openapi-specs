@@ -55,7 +55,9 @@ components:
           example: 9
         type:
           type: string
-          description: ENTER when entering, DWELL while still inside, or EXIT when leaving the geofence
+          description: >-
+            ENTER when entering, DWELL while still inside, or EXIT when leaving the geofence.
+            DWELL is accepted for diagnostics only; it does not change visit state or worklogs.
           enum: [ENTER, DWELL, EXIT]
           example: ENTER
         occurredAt:
