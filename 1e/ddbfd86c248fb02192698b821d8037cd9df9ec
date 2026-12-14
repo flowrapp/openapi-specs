@@ -1,0 +1,29 @@
+api/bff-api/rest/v1/components/worker/components.yml
+  s_adf6cad56b9a3d::t_cbaef9d261fb31 465-474,483-486
+api/bff-api/rest/v1/services/worker/geofence-device-credential-operations.yml
+  s_adf6cad56b9a3d::t_8743563e2b3ae7 66-70
+api/bff-api/rest/v1/services/worker/worker-operations.yml
+  s_adf6cad56b9a3d::t_dae8aa757c948c 228-232
+api/main-api/rest/v1/components/geofenceEvents/components.yml
+  s_adf6cad56b9a3d::t_1142ef790b4149 46-55,64-67
+api/main-api/rest/v1/services/geofenceEvents/geofence-device-credential-operations.yml
+  s_adf6cad56b9a3d::t_3205206775177f 63-71
+api/main-api/rest/v1/services/geofenceEvents/geofence-events-operations.yml
+  s_adf6cad56b9a3d::t_bc96148bc95a2f 12-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1eddbfd86c248fb02192698b821d8037cd9df9ec",
+  "prompts": {},
+  "sessions": {
+    "s_adf6cad56b9a3d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a276ba-b7c3-78a3-b893-f516cf7b1be8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
