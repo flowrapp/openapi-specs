@@ -225,7 +225,11 @@ worker:
         Repeating the request with the same event ID and payload does not create a duplicate event.
         New device clients should use `PUT /api/v1/device/businesses/{businessId}/geofence-events/{eventId}`
         with a geofence device credential. This authenticated endpoint remains available for compatibility.
-        The body is unchanged. When Main clocks the member in or out, it stores the geofence check
+        No coordinates are sent. New clients may include the optional `geofenceZoneId` captured
+        for the event; older clients remain compatible without it. The BFF forwards this field
+        unchanged to Main. When present, it identifies the zone that emitted the event and keeps
+        event processing scoped to that zone. When absent, Main uses its existing effective-zone
+        behavior. When Main clocks the member in or out, it stores the geofence check
         described on the Main API operation.
       tags:
         - Worker

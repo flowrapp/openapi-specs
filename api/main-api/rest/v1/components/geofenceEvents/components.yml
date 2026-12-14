@@ -43,6 +43,16 @@ components:
           format: uuid
           description: Unique identifier of the device that emitted the event
           example: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        geofenceZoneId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: >-
+            Optional stable identifier of the geofence zone whose boundary produced this event.
+            New clients should send the id of the `clockingGeofenceZone` from the worker businesses
+            response, including the primary zone when it is the monitored zone. Older clients may
+            omit it. Do not infer this identifier from coordinates.
+          example: 9
         type:
           type: string
           description: ENTER when entering, DWELL while still inside, or EXIT when leaving the geofence
@@ -51,7 +61,10 @@ components:
         occurredAt:
           type: string
           format: date-time
-          description: Timestamp when the event occurred on the device
+          description: >-
+            Instant the device detected the geofence event, rather than the time it is delivered
+            to the server. Preserve this instant on retries. The contract does not constrain
+            fractional-second precision.
           example: "2026-08-06T08:15:00Z"
       required:
         - deviceId
