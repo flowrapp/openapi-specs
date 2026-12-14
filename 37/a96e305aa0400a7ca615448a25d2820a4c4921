@@ -1,0 +1,16 @@
+api/bff-api/rest/v1/components/worker/components.yml
+  h_a041df4244d543 286-288,477-479
+api/main-api/rest/v1/components/geofenceEvents/components.yml
+  h_a041df4244d543 58-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "37a96e305aa0400a7ca615448a25d2820a4c4921",
+  "prompts": {},
+  "humans": {
+    "h_a041df4244d543": {
+      "author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
