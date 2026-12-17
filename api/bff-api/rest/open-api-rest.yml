@@ -246,6 +246,8 @@ paths:
     $ref: "v1/services/worker/worker-inbox-operations.yml#/workerInbox/confirmation-response"
   "/api/v1/worker/attendance-matches/{attendanceMatchId}":
     $ref: "v1/services/worker/worker-inbox-operations.yml#/workerInbox/attendance-match"
+  "/api/v1/worker/businesses/{businessId}/attendance-incident-groups-with-summary":
+    $ref: "v1/services/worker/worker-inbox-operations.yml#/workerInbox/groups-with-summary"
   "/api/v1/worker/businesses/{businessId}/attendance-incident-groups":
     $ref: "v1/services/worker/worker-inbox-operations.yml#/workerInbox/groups"
   "/api/v1/worker/businesses/{businessId}/attendance-incident-groups/{groupId}":
