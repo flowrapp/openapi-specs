@@ -1,0 +1,29 @@
+api/bff-api/rest/open-api-rest.yml
+  s_b63537b056af38::t_3882a57e711e24 249-250
+api/bff-api/rest/v1/components/worker/inbox-components.yml
+  s_b63537b056af38::t_b73c3536a871b4 470-497
+api/bff-api/rest/v1/services/worker/worker-inbox-operations.yml
+  s_b63537b056af38::t_c974100e22553c 488-552
+api/main-api/rest/open-api-rest.yml
+  s_b63537b056af38::t_032467b093820e 472-473
+api/main-api/rest/v1/components/attendanceInbox/components.yml
+  s_b63537b056af38::t_42999e3b5ad595 347-374
+api/main-api/rest/v1/services/attendanceInbox/attendance-inbox-operations.yml
+  s_b63537b056af38::t_eb03f4112fcb29 477-572
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "68dfbd4acc006561f28947b121f7488939bec5d7",
+  "prompts": {},
+  "sessions": {
+    "s_b63537b056af38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28640-65be-7ea3-ace9-66cff548d41f",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
