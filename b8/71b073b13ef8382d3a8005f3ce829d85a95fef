@@ -1,0 +1,21 @@
+api/bff-api/rest/v1/components/worker/inbox-components.yml
+  s_b63537b056af38::t_6374ea3304a95b 418-462,476
+api/main-api/rest/v1/components/attendanceInbox/components.yml
+  s_b63537b056af38::t_0f370cab337d95 289-345,359
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b871b073b13ef8382d3a8005f3ce829d85a95fef",
+  "prompts": {},
+  "sessions": {
+    "s_b63537b056af38": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28640-65be-7ea3-ace9-66cff548d41f",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "sergiobpa <sergiobpa@ext.inditex.com>"
+    }
+  }
+}
